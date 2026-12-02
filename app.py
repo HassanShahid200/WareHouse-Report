@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 from io import BytesIO
-from engine import prepare, summary, detail, METRICS
+from engine import prepare, summary, customer_summary, detail, METRICS
 
 st.set_page_config(page_title='Warehouse Real Time',page_icon='📦',layout='wide')
 st.markdown("""<style>
@@ -29,13 +29,29 @@ years=sorted(fact.Date.dropna().dt.year.unique().tolist(),reverse=True)
 all_rows=summary(fact,groups)
 def with_total(df):
     return pd.concat([df,df.sum(numeric_only=True).to_frame().T.rename(index={0:'Grand Total'})])
-def display(df):
-    numeric=df.select_dtypes('number').columns
+def display(df, height, customer_view=False, **options):
+    numeric = df.select_dtypes('number').columns
+    if customer_view:
+        dispatch = 'background-color:#fff1d6;color:#78350f'
+        received = 'background-color:#f2e8ff;color:#581c87'
+        neutral = 'background-color:#faf7ff;color:#3b245c'
+        total = 'background-color:#593684;color:white;font-weight:bold'
+    else:
+        dispatch = 'background-color:#e8f7ef;color:#14532d'
+        received = 'background-color:#eaf2ff;color:#1e40af'
+        neutral = 'background-color:#f8fafc;color:#334155'
+        total = 'background-color:#16365c;color:white;font-weight:bold'
+
     def row_style(row):
-        if row.name=='Grand Total': return ['background-color:#16365c;color:white;font-weight:bold']*len(row)
-        return ['background-color:#e8f7ef;color:#14532d' if c.startswith('D ') else 'background-color:#eaf2ff;color:#1e40af' if c.startswith('R ') else 'background-color:#f8fafc;color:#334155' for c in row.index]
-    styled=df.style.apply(row_style,axis=1).format('{:,.0f}',subset=numeric,na_rep='—')
-    st.dataframe(styled,use_container_width=True,height=min(600,38*(len(df)+1)+8))
+        if row.name == df.index[-1]:
+            return [total] * len(row)
+        return [
+            dispatch if col.startswith('D ') else received if col.startswith('R ') else neutral
+            for col in row.index
+        ]
+
+    styled = df.style.apply(row_style, axis=1).format('{:,.0f}', subset=numeric, na_rep='—')
+    return st.dataframe(styled, use_container_width=True, height=height, **options)
 
 from PIL import Image, ImageDraw, ImageFont
 import re
@@ -145,9 +161,46 @@ with t1:
     monthly1=summary(filtered,groups)
     summary1=with_total(monthly1[METRICS[:6]])
     summary1.insert(0,'Starting Date',groups.dt.strftime('%d-%b-%Y').reindex(summary1.index).fillna(''))
-    st.subheader('Group-wise summary'); st.caption(period_label)
-    st.markdown('🟩 Dispatch &nbsp;&nbsp; 🟦 Received',unsafe_allow_html=True)
-    display(summary1)
+    table_height = min(600, 38 * (len(summary1) + 1) + 8)
+    selected_group = st.session_state.get('summary_drilldown_group')
+    title, action = st.columns([5, 1], vertical_alignment='center')
+    if selected_group in monthly1.index:
+        title.subheader(f'Customer breakdown · {selected_group}')
+        if action.button('← Back to groups', key='summary_back'):
+            del st.session_state['summary_drilldown_group']
+            st.rerun()
+        st.caption(period_label)
+        st.markdown('🟨 Dispatch &nbsp;&nbsp; 🟪 Received', unsafe_allow_html=True)
+        customers = customer_summary(filtered, selected_group)
+        if customers.empty:
+            st.caption('No dispatch or receiving quantities for the selected period.')
+            customer_table = customers
+        else:
+            hint = 'Scroll the table to see more customers.'
+            if customers['Customer Name'].eq('Group-level receipts').any():
+                hint += ' Group-level receipts use a shared vendor code.'
+            st.caption(hint)
+            customer_table = with_total(customers.set_index('Customer Name'))
+            customer_table = customer_table.rename_axis('Customer Name').reset_index()
+        display(customer_table.fillna({'SAP Code': ''}), table_height, customer_view=True, hide_index=True)
+    else:
+        title.subheader('Group-wise summary')
+        st.caption(period_label)
+        st.markdown('🟩 Dispatch &nbsp;&nbsp; 🟦 Received', unsafe_allow_html=True)
+        st.caption('Select a group using the checkbox beside its name to see its customers.')
+
+        def open_customer_breakdown():
+            rows = st.session_state['summary_group_table'].selection.rows
+            if rows and rows[0] < len(monthly1):
+                st.session_state['summary_drilldown_group'] = monthly1.index[rows[0]]
+
+        display(
+            summary1.rename_axis('Group'),
+            table_height,
+            key='summary_group_table',
+            on_select=open_customer_breakdown,
+            selection_mode='single-row',
+        )
     total=detail(monthly1.sum()); recovery=total.loc['Received']/total.loc['Dispatch'].replace(0,float('nan'))
     st.write('Overall Percentage (Received / Dispatch)')
     cols=st.columns(3)
