@@ -7,17 +7,17 @@ METRICS=['D Pallets','D Top Frame','D Layer Pads','R Top Frame','R Pallet','R La
 def prepare(file):
     try: x=pd.ExcelFile(file,engine='calamine')
     except ImportError: x=pd.ExcelFile(file,engine='openpyxl')
-    def read(name,cols):
+    def read(name,cols,optional=()):
         s=next((s for s in x.sheet_names if s.strip().lower()==name.lower()),None)
         if s is None: raise ValueError(f'Missing worksheet: {name}')
         d=x.parse(s); d.columns=d.columns.astype(str).str.strip()
         missing=set(cols)-set(d.columns)
         if missing: raise ValueError(f'{name}: missing columns {sorted(missing)}')
-        return d[cols].dropna(how='all').copy()
+        return d[cols + [col for col in optional if col in d]].dropna(how='all').copy()
     def code(s): return s.astype('string').str.strip().str.upper().replace('',pd.NA)
     def date(s): return pd.to_datetime(s,errors='coerce').dt.normalize()
     def num(s): return pd.to_numeric(s,errors='coerce').fillna(0)
-    h=read('Helper Table',['Customer Code','Vendor Code','Group','Starting Date'])
+    h=read('Helper Table',['Customer Code','Vendor Code','Group','Starting Date'], optional=['Customer Name'])
     h['Starting Date']=date(h['Starting Date']); h['Group']=h['Group'].astype('string').str.strip()
     for c in ['Customer Code','Vendor Code']: h[c]=code(h[c])
     h=h.dropna(subset=['Group','Starting Date'])
@@ -51,7 +51,38 @@ def prepare(file):
     w=merge(w,'Customer SAP ID','Customer Code','Reecieving Date',False)
     for c,k in [('Rejected Pallet','Rejected Pallets'),('Rejected Top Frames','Rejected Top Frame'),('Rejected Layerpads','RejectedLayerpads')]: w[c]=num(w[k])
     w['Date']=w['Reecieving Date']
-    fact=pd.concat([z.reindex(columns=['Group','Date']+METRICS) for z in [d,r,w]],ignore_index=True); fact[METRICS]=fact[METRICS].fillna(0)
+    # A vendor code can cover several customer accounts. Only unique
+    # mappings provide enough information to attribute a receipt.
+    vendor_customers = h.groupby('Vendor Code')['Customer Code']
+    unique_vendors = vendor_customers.nunique().eq(1)
+    customer_by_vendor = vendor_customers.first().loc[unique_vendors]
+    if 'Customer Name' in h:
+        master_names = h.set_index('Customer Code')['Customer Name']
+    else:
+        master_names = pd.Series(dtype='string')
+    names = pd.concat([
+        master_names,
+        d.set_index('Customer Code')['CardName'],
+        w.set_index('Customer Code')['Customer'],
+    ]).astype('string').str.strip().replace('', pd.NA).dropna()
+    names = names[~names.index.duplicated(keep='first')]
+
+    dispatch = d.assign(**{'Account': d['Customer Code'], 'Account Type': 'Customer'})
+    warehouse = w.assign(**{'Account': w['Customer Code'], 'Account Type': 'Customer'})
+    receipt_customer = r['Vendor Code'].map(customer_by_vendor).astype('string')
+    received = r.assign(**{
+        'Account': receipt_customer.fillna(r['Vendor Code']),
+        'Account Type': np.where(receipt_customer.notna(), 'Customer', 'Group-level receipts'),
+    })
+    columns = ['Group', 'Date', 'Account', 'Account Type'] + METRICS
+    fact = pd.concat(
+        [rows.reindex(columns=columns) for rows in (dispatch, received, warehouse)],
+        ignore_index=True,
+    )
+    fact['Customer Name'] = fact['Account'].map(names).fillna(fact['Account'])
+    shared = fact['Account Type'].eq('Group-level receipts')
+    fact.loc[shared, 'Customer Name'] = 'Group-level receipts'
+    fact[METRICS] = fact[METRICS].fillna(0)
     groups=h.groupby('Group')['Starting Date'].min().sort_index()
     return fact,groups,d,r,w
 
@@ -60,6 +91,15 @@ def summary(fact,groups,start=None,end=None):
     if start is not None: f=f[f.Date>=pd.Timestamp(start)]
     if end is not None: f=f[f.Date<=pd.Timestamp(end)]
     return f.groupby('Group')[METRICS].sum().reindex(groups.index,fill_value=0)
+
+def customer_summary(fact, group):
+    columns = ['Customer Name', 'Account Type', 'Account']
+    metrics = METRICS[:6]
+    rows = fact.loc[fact['Group'].eq(group), columns + metrics]
+    rows = rows.loc[rows[metrics].ne(0).any(axis=1)]
+    breakdown = rows.groupby(columns, as_index=False)[metrics].sum()
+    return breakdown.drop(columns='Account Type').rename(columns={'Account': 'SAP Code'})
+
 
 def detail(row):
     a=pd.DataFrame([row[['D Pallets','D Top Frame','D Layer Pads']].to_numpy(),row[['R Pallet','R Top Frame','R Layer_Pad']].to_numpy(),row[['Rejected Pallet','Rejected Top Frames','Rejected Layerpads']].to_numpy()],index=['Dispatch','Received','Rejected'],columns=['Pallets','Top Frame','Layerpads'])
