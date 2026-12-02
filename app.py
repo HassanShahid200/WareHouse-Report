@@ -53,18 +53,18 @@ def report_image(group, period, overall, monthly):
             return ImageFont.load_default(size=size*scale)
     def rect(x,y,w,h,fill,r=0,outline=None):
         draw.rounded_rectangle((x*scale,y*scale,(x+w)*scale,(y+h)*scale),radius=r*scale,fill=fill,outline=outline,width=scale)
-    def text(x,y,value,size=13,bold=False,color='#24364b',anchor='lm'):
+    def text(x,y,value,size=13,bold=False,color='#101827',anchor='lm'):
         draw.text((x*scale,y*scale),str(value),font=font(size,bold),fill=color,anchor=anchor)
     rect(12,12,976,65,'#17365d',12)
     size=24
     while draw.textlength(str(group),font=font(size,True))>930*scale and size>10: size-=1
     text(500,34,group,size,True,'white','mm')
-    text(500,59,'PACKAGING MATERIAL STATUS  |  '+period.strftime('%B %Y').upper(),11,False,'#d8e5f5','mm')
-    styles={'Dispatch':('#e5f5eb','#167348'),'Received':('#e9f0fd','#23549a'),'Diff':('#fcebea','#ae3938'),'Total%':('#eef2f7','#475569'),'Rejected':('#fff2df','#9a5413'),'Rejected %':('#fff2df','#9a5413')}
+    text(500,59,'PACKAGING MATERIAL STATUS  |  '+period.strftime('%B %Y').upper(),11,False,'#ffffff','mm')
+    styles={'Dispatch':('#e5f5eb','#07532f'),'Received':('#e9f0fd','#123b77'),'Diff':('#fcebea','#8c2020'),'Total%':('#eef2f7','#263244'),'Rejected':('#fff2df','#743807'),'Rejected %':('#fff2df','#743807')}
     for x,df,heading,sub,accent in [(12,overall,'Overall status','All available dates','#17365d'),(506,monthly,'Month-wise status',period.strftime('%B %Y'),'#087f83')]:
         rect(x,88,482,265,'white',12,'#dce4ee')
         text(x+14,107,heading,16,True,accent)
-        text(x+468,107,sub,11,False,'#64748b','rm')
+        text(x+468,107,sub,11,False,'#344256','rm')
         rect(x+10,125,462,28,accent,5)
         ends=[x+250,x+355,x+464]
         text(x+18,139,'Description',12,True,'white')
@@ -76,12 +76,50 @@ def report_image(group, period, overall, monthly):
             text(x+18,y+13.5,label,13,True,fg)
             for end,v in zip(ends,row):
                 value='—' if pd.isna(v) else (f'{v:.2%}' if label=='Rejected %' else f'{v:.0%}' if label=='Total%' else f'{v:,.0f}')
-                text(end,y+13.5,value,13,True,'#24364b','rm')
-    text(500,369,'Warehouse Real Time  •  Quantities in units',11,False,'#64748b','mm')
+                text(end,y+13.5,value,13,True,'#101827','rm')
+    text(500,369,'Warehouse Real Time  •  Quantities in units',11,False,'#344256','mm')
     out=BytesIO(); im.save(out,format='PNG'); return out.getvalue()
 
 def report_filename(group,period):
     return re.sub(r'[^\w.-]+','_',str(group)).strip('_')+'_'+period.strftime('%Y-%m')+'.png'
+
+def all_party_excel(groups, period, overall, monthly):
+    # One workbook, one printable worksheet per party, with both reports.
+    out = BytesIO()
+    with pd.ExcelWriter(out, engine='xlsxwriter', engine_kwargs={'options': {'strings_to_formulas': False, 'strings_to_urls': False}}) as writer:
+        book = writer.book
+        title = book.add_format({'bold':True,'font_size':16,'bg_color':'#17365D','font_color':'#FFFFFF','align':'center','valign':'vcenter'})
+        sub = book.add_format({'bold':True,'font_color':'#FFFFFF','bg_color':'#17365D','align':'center','valign':'vcenter'})
+        month_sub = book.add_format({'bold':True,'font_color':'#FFFFFF','bg_color':'#087F83','align':'center','valign':'vcenter'})
+        head = book.add_format({'bold':True,'font_color':'#101827','bg_color':'#E2E8F0','align':'center','border':1,'border_color':'#CBD5E1'})
+        palette = {'Dispatch':('#E5F5EB','#07532F'),'Received':('#E9F0FD','#123B77'),'Diff':('#FCEBEA','#8C2020'),'Total%':('#EEF2F7','#263244'),'Rejected':('#FFF2DF','#743807'),'Rejected %':('#FFF2DF','#743807')}
+        formats = {}
+        for label,(bg,fg) in palette.items():
+            base={'bg_color':bg,'bold':True,'font_color':fg,'border':1,'border_color':'#D5DEE8','valign':'vcenter'}
+            formats[label,0]=book.add_format(base)
+            formats[label,1]=book.add_format({**base,'font_color':'#101827','align':'right','num_format':'0.00%' if label=='Rejected %' else '0%' if label=='Total%' else '#,##0;[Red]-#,##0;0'})
+        used=set()
+        for group in groups.index:
+            name=re.sub(r"[\[\]:*?/\\]",' ',str(group)).strip(" '")[:31] or 'Party'
+            candidate=name; i=2
+            while candidate.lower() in used:
+                suffix=f' ({i})'; candidate=name[:31-len(suffix)]+suffix; i+=1
+            used.add(candidate.lower())
+            ws=book.add_worksheet(candidate); writer.sheets[candidate]=ws
+            ws.hide_gridlines(2); ws.set_zoom(90)
+            ws.set_column('A:A',19); ws.set_column('B:D',14); ws.set_column('E:E',3); ws.set_column('F:F',19); ws.set_column('G:I',14)
+            ws.merge_range('A1:I1',str(group),title); ws.set_row(0,32)
+            ws.merge_range('A3:D3','Overall status | All available dates',sub)
+            ws.merge_range('F3:I3','Month-wise status | '+period.strftime('%B %Y'),month_sub); ws.set_row(2,24)
+            for offset,df in [(0,detail(overall.loc[group])),(5,detail(monthly.loc[group]))]:
+                for j,col in enumerate(['Description']+list(df.columns)): ws.write(3,offset+j,col,head)
+                for k,(label,row) in enumerate(df.iterrows(),4):
+                    ws.set_row(k,23); ws.write(k,offset,label,formats[label,0])
+                    for j,v in enumerate(row,1):
+                        if pd.notna(v): ws.write_number(k,offset+j,float(v),formats[label,1])
+                        else: ws.write_blank(k,offset+j,None,formats[label,1])
+            ws.set_landscape(); ws.set_paper(9); ws.fit_to_pages(1,1); ws.print_area('A1:I10'); ws.center_horizontally(); ws.set_margins(.25,.25,.4,.4)
+    return out.getvalue()
 
 import calendar
 from html import escape
@@ -124,13 +162,14 @@ with t2:
     left,center,right=st.columns([1,5,1])
     with center:
         st.image(report,width=1000)
-        a,b=st.columns(2)
+        a,b,c=st.columns(3)
         a.download_button('Download party image (PNG)',report,report_filename(selected,month),'image/png',key='party_png',use_container_width=True)
         archive=BytesIO()
         with ZipFile(archive,'w',ZIP_DEFLATED) as z:
             for group in groups.index:
                 z.writestr(report_filename(group,month),report_image(group,month,detail(all_rows.loc[group]),detail(monthly.loc[group])))
         b.download_button('Download all party images (ZIP)',archive.getvalue(),f'Party_Reports_{month.strftime("%Y-%m")}.zip','application/zip',key='all_png',use_container_width=True)
+        c.download_button('Download all parties (Excel)',all_party_excel(groups,month,all_rows,monthly),f'All_Parties_Summary_2_{month.strftime("%Y-%m")}.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',key='all_excel',use_container_width=True)
 with t3:
     st.write(f'Included rows: Dispatch {len(d):,} | Received {len(r):,} | Warehouse receiving {len(w):,}')
     for label,df in [('Dispatch',d),('Received',r),('Warehouse receiving',w)]:
