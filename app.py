@@ -1,4 +1,9 @@
+from functools import lru_cache
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 from io import BytesIO
 from engine import prepare, summary, customer_summary, detail, METRICS
@@ -6,6 +11,9 @@ from engine import prepare, summary, customer_summary, detail, METRICS
 NAVY = '#17365D'
 GREEN = '#00B050'
 DATE_RED = '#843B3B'
+GROUP_HEADER = '#173B50'
+SUMMARY_TOTAL = '#16365C'
+SUMMARY_BODY = '#F8FAFC'
 INK = '#101827'
 RED = '#C00000'
 COLUMN_HEADER = '#DFE6EF'
@@ -47,6 +55,106 @@ years=sorted(fact.Date.dropna().dt.year.unique().tolist(),reverse=True)
 all_rows=summary(fact,groups)
 def with_total(df):
     return pd.concat([df,df.sum(numeric_only=True).to_frame().T.rename(index={0:'Grand Total'})])
+def summary_header_color(column):
+    if column == 'Group':
+        return GROUP_HEADER
+    if column == 'Starting Date':
+        return DATE_RED
+    return GREEN if column.startswith('D ') else NAVY
+
+
+@lru_cache(maxsize=1)
+def group_summary_widget():
+    directory = TemporaryDirectory(prefix='warehouse-summary-')
+    Path(directory.name, 'index.html').write_text("""
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  .table-wrap { overflow: auto; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  th, td { padding: 4px 8px; text-align: left; }
+  th { color: white; }
+  tbody td:nth-child(n+3), tfoot td:nth-child(n+3) { text-align: right; }
+  tfoot { color: white; font-weight: bold; }
+  input { vertical-align: middle; margin: 0 7px 0 0; cursor: pointer; }
+</style>
+<div id="report" class="table-wrap"></div>
+<script>
+const root = document.getElementById('report');
+function send(type, fields = {}) {
+  window.parent.postMessage({isStreamlitMessage: true, type, ...fields}, '*');
+}
+function add(row, tag, value) {
+  const cell = row.appendChild(document.createElement(tag));
+  cell.textContent = value;
+  return cell;
+}
+window.addEventListener('message', ({data, source}) => {
+  if (source !== window.parent || data?.type !== 'streamlit:render') return;
+  const {columns, colors, rows, body, ink, total, height} = data.args;
+  const table = document.createElement('table');
+  const header = table.createTHead().insertRow();
+  columns.forEach((name, i) => {
+    const cell = add(header, 'th', name);
+    cell.scope = 'col';
+    cell.style.backgroundColor = colors[i];
+  });
+  const tbody = table.createTBody();
+  tbody.style.backgroundColor = body;
+  tbody.style.color = ink;
+  const footer = table.createTFoot();
+  footer.style.backgroundColor = total;
+  rows.forEach((values, i) => {
+    const isTotal = i === rows.length - 1;
+    const row = (isTotal ? footer : tbody).insertRow();
+    values.forEach((value) => add(row, 'td', value));
+    if (!isTotal) {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.disabled = data.disabled;
+      box.setAttribute('aria-label', 'View customers for ' + values[0]);
+      box.addEventListener('change', () => {
+        if (box.checked) {
+          send('streamlit:setComponentValue', {value: values[0], dataType: 'json'});
+        }
+      });
+      row.cells[0].prepend(box);
+    }
+  });
+  root.style.maxHeight = height + 'px';
+  root.replaceChildren(table);
+  send('streamlit:setFrameHeight', {height: root.offsetHeight});
+});
+new ResizeObserver(() => {
+  send('streamlit:setFrameHeight', {height: root.offsetHeight});
+}).observe(root);
+send('streamlit:componentReady', {apiVersion: 1});
+</script>
+</html>
+""", encoding='utf-8')
+    widget = components.declare_component('warehouse_group_summary', path=directory.name)
+    return widget, directory
+
+
+def show_group_summary(df, height):
+    columns = ['Group', *df.columns]
+    rows = [
+        [str(group), str(row.iloc[0]), *(
+            '—' if pd.isna(value) else f'{value:,.0f}' for value in row.iloc[1:]
+        )]
+        for group, row in df.iterrows()
+    ]
+    widget, _ = group_summary_widget()
+    return widget(
+        columns=columns, colors=[summary_header_color(column) for column in columns],
+        rows=rows, body=SUMMARY_BODY, ink=INK, total=SUMMARY_TOTAL, height=height,
+        key=f"warehouse_group_summary_{st.session_state.get('summary_table_visit', 0)}",
+        default=None,
+    )
+
+
 def display(df, height, customer_view=False, **options):
     numeric = df.select_dtypes('number').columns
     if customer_view:
@@ -189,6 +297,7 @@ with t1:
         title.subheader(f'Customer breakdown · {selected_group}')
         if action.button('← Back to groups', key='summary_back'):
             del st.session_state['summary_drilldown_group']
+            st.session_state['summary_table_visit'] = st.session_state.get('summary_table_visit', 0) + 1
             st.rerun()
         st.caption(period_label)
         st.markdown('🟨 Dispatch &nbsp;&nbsp; 🟪 Received', unsafe_allow_html=True)
@@ -214,18 +323,10 @@ with t1:
         st.markdown('🟩 Dispatch &nbsp;&nbsp; 🟦 Received', unsafe_allow_html=True)
         st.caption('Select a group using the checkbox beside its name to see its customers.')
 
-        def open_customer_breakdown():
-            rows = st.session_state['summary_group_table'].selection.rows
-            if rows and rows[0] < len(monthly1):
-                st.session_state['summary_drilldown_group'] = monthly1.index[rows[0]]
-
-        display(
-            summary1.rename_axis('Group'),
-            table_height,
-            key='summary_group_table',
-            on_select=open_customer_breakdown,
-            selection_mode='single-row',
-        )
+        group = show_group_summary(summary1, table_height)
+        if group in monthly1.index:
+            st.session_state['summary_drilldown_group'] = group
+            st.rerun()
     total=detail(monthly1.sum()); recovery=total.loc['Received']/total.loc['Dispatch'].replace(0,float('nan'))
     st.write('Overall Percentage (Received / Dispatch)')
     cols=st.columns(3)
@@ -276,12 +377,12 @@ with pd.ExcelWriter(output,engine='xlsxwriter') as writer:
             for j in range(4): ws.write_blank(6,j,None,book.add_format())
         else:
             for j,c in enumerate(['Group']+list(df.columns)):
-                ws.write(0,j,c,book.add_format({'bold':True,'bg_color':GREEN if c.startswith('D ') else DATE_RED if c == 'Starting Date' else NAVY,'font_color':'#FFFFFF','text_wrap':True}))
+                ws.write(0,j,c,book.add_format({'bold':True,'bg_color':summary_header_color(c),'font_color':'#FFFFFF','text_wrap':True}))
             for i,(label,row) in enumerate(df.iterrows(),1):
                 for j,v in enumerate([label]+list(row),0):
-                    style = {'bg_color':'#F8FAFC','font_color':INK,'num_format':'#,##0'}
+                    style = {'bg_color':SUMMARY_BODY,'font_color':INK,'num_format':'#,##0'}
                     if label == 'Grand Total':
-                        style.update(bg_color='#16365C', font_color='#FFFFFF', bold=True)
+                        style.update(bg_color=SUMMARY_TOTAL, font_color='#FFFFFF', bold=True)
                     fmt = book.add_format(style)
                     ws.write(i,j,v,fmt)
             ws.set_row(0,30)
