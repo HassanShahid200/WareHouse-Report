@@ -6,6 +6,13 @@ from engine import prepare, summary, customer_summary, detail, METRICS
 NAVY = '#17365D'
 GREEN = '#00B050'
 DATE_RED = '#843B3B'
+INK = '#101827'
+RED = '#C00000'
+COLUMN_HEADER = '#DFE6EF'
+DETAIL_LABEL_COLORS = {
+    'Dispatch': '#07532F', 'Received': NAVY, 'Diff': '#8C2020',
+    'Total%': '#263244', 'Rejected': RED, 'Rejected %': RED,
+}
 SUMMARY_METRICS = [*METRICS[:3], 'R Pallet', 'R Top Frame', 'R Layer_Pad']
 RECEIVED_LABELS = {'R Pallet': 'R Pallets', 'R Layer_Pad': 'R Layer Pads'}
 
@@ -48,9 +55,7 @@ def display(df, height, customer_view=False, **options):
         neutral = 'background-color:#faf7ff;color:#3b245c'
         total = 'background-color:#593684;color:white;font-weight:bold'
     else:
-        dispatch = 'background-color:#e8f7ef;color:#14532d'
-        received = 'background-color:#eaf2ff;color:#1e40af'
-        neutral = 'background-color:#f8fafc;color:#334155'
+        dispatch = received = neutral = f'background-color:#F8FAFC;color:{INK}'
         total = 'background-color:#16365c;color:white;font-weight:bold'
 
     def row_style(row):
@@ -87,26 +92,31 @@ def report_image(group, period, overall, monthly):
     while draw.textlength(str(group),font=font(size,True))>930*scale and size>10: size-=1
     text(500,34,group,size,True,'white','mm')
     text(500,59,'PACKAGING MATERIAL STATUS  |  '+period.strftime('%B %Y').upper(),11,False,'#ffffff','mm')
-    styles={'Dispatch':('#e5f5eb','#07532f'),'Received':('#e9f0fd','#123b77'),'Diff':('#fcebea','#8c2020'),'Total%':('#eef2f7','#263244'),'Rejected':('#fff2df','#743807'),'Rejected %':('#fff2df','#743807')}
     for x,df,heading,sub,accent in [(12,overall,'Overall status','All available dates',NAVY),(506,monthly,'Month-wise status',period.strftime('%B %Y'),GREEN)]:
         rect(x,88,482,265,'white',12,'#dce4ee')
         rect(x+10,94,462,26,accent,5)
         text(x+14,107,heading,16,True,'white')
         text(x+468,107,sub,11,False,'white','rm')
-        rect(x+10,125,462,28,accent,5)
+        rect(x+10,125,462,28,COLUMN_HEADER,5)
         ends=[x+250,x+355,x+464]
-        text(x+18,139,'Description',12,True,'white')
-        for end,label in zip(ends,df.columns): text(end,139,label,12,True,'white','rm')
+        text(x+18,139,'Description',12,True,INK)
+        for end,label in zip(ends,df.columns): text(end,139,label,12,True,INK,'rm')
         for i,(label,row) in enumerate(df.iterrows()):
             y=158+i*30
-            bg,fg=styles[label]
-            rect(x+10,y,462,27,bg,5)
-            text(x+18,y+13.5,label,13,True,fg)
+            text(x+18,y+13.5,label,13,True,DETAIL_LABEL_COLORS[label])
             for end,v in zip(ends,row):
                 value='-' if pd.isna(v) else (f'{v:.2%}' if label=='Rejected %' else f'{v:.0%}' if label=='Total%' else f'{v:,.0f}')
-                text(end,y+13.5,value,13,True,'#101827','rm')
+                color = RED if label.startswith('Rejected') or (label == 'Diff' and pd.notna(v) and v < 0) else INK
+                text(end,y+13.5,value,13,True,color,'rm')
     text(500,369,'Warehouse Real Time  |  Quantities in units',11,False,'#344256','mm')
     out=BytesIO(); im.save(out,format='PNG'); return out.getvalue()
+
+def detail_number_format(label):
+    formats = {'Rejected %':'0.00%', 'Total%':'0%', 'Diff':'#,##0;[Red]-#,##0;0'}
+    return {
+        'font_color': RED if label.startswith('Rejected') else INK,
+        'num_format': formats.get(label, '#,##0'),
+    }
 
 def report_filename(group,period):
     return re.sub(r'[^\w.-]+','_',str(group)).strip('_')+'_'+period.strftime('%Y-%m')+'.png'
@@ -119,13 +129,12 @@ def all_party_excel(groups, period, overall, monthly):
         title = book.add_format({'bold':True,'font_size':16,'bg_color':NAVY,'font_color':'#FFFFFF','align':'center','valign':'vcenter'})
         sub = book.add_format({'bold':True,'font_color':'#FFFFFF','bg_color':NAVY,'align':'center','valign':'vcenter'})
         month_sub = book.add_format({'bold':True,'font_color':'#FFFFFF','bg_color':GREEN,'align':'center','valign':'vcenter'})
-        head = book.add_format({'bold':True,'font_color':'#101827','bg_color':'#E2E8F0','align':'center','border':1,'border_color':'#CBD5E1'})
-        palette = {'Dispatch':('#E5F5EB','#07532F'),'Received':('#E9F0FD','#123B77'),'Diff':('#FCEBEA','#8C2020'),'Total%':('#EEF2F7','#263244'),'Rejected':('#FFF2DF','#743807'),'Rejected %':('#FFF2DF','#743807')}
+        head = book.add_format({'bold':True,'font_color':'#101827','bg_color':COLUMN_HEADER,'align':'center','border':1,'border_color':'#CBD5E1'})
         formats = {}
-        for label,(bg,fg) in palette.items():
-            base={'bg_color':bg,'bold':True,'font_color':fg,'border':1,'border_color':'#D5DEE8','valign':'vcenter'}
-            formats[label,0]=book.add_format(base)
-            formats[label,1]=book.add_format({**base,'font_color':'#101827','align':'right','num_format':'0.00%' if label=='Rejected %' else '0%' if label=='Total%' else '#,##0;[Red]-#,##0;0'})
+        for label, color in DETAIL_LABEL_COLORS.items():
+            base = {'bold':True,'border':1,'border_color':'#D5DEE8','valign':'vcenter'}
+            formats[label,0] = book.add_format({**base, 'font_color':color})
+            formats[label,1] = book.add_format({**base, 'align':'right', **detail_number_format(label)})
         used=set()
         for group in groups.index:
             name=re.sub(r"[\[\]:*?/\\]",' ',str(group)).strip(" '")[:31] or 'Party'
@@ -253,14 +262,14 @@ with pd.ExcelWriter(output,engine='xlsxwriter') as writer:
             ws.merge_range(0,0,0,3,heading,book.add_format({'bold':True,'align':'center','bg_color':NAVY if name=='Summary 2' else GREEN,'font_color':'#FFFFFF'}))
             ws.freeze_panes(2,1)
             for j,c in enumerate(['Description']+list(df.columns)):
-                ws.write(1,j,c,book.add_format({'bold':True,'border':1}))
+                ws.write(1,j,c,book.add_format({'bold':True,'border':1,'bg_color':COLUMN_HEADER,'font_color':INK}))
             for i,(label,row) in enumerate(df.iterrows(),2):
                 if label.startswith('Rejected'): i+=1
-                bg={'Dispatch':'#00B050','Received':'#08265C','Diff':'#FF0000'}.get(label)
-                fmt=book.add_format({'font_color':'#FFFFFF','bg_color':bg,'border':1} if bg else {'font_color':'#D00000' if label.startswith('Rejected') else '#111111'})
+                border = int(label in ('Dispatch', 'Received', 'Diff'))
+                fmt = book.add_format({'font_color':DETAIL_LABEL_COLORS[label], 'border':border})
                 ws.write(i,0,label,fmt)
+                cellfmt = book.add_format({**detail_number_format(label), 'border':border})
                 for j,v in enumerate(row,1):
-                    cellfmt=book.add_format({'num_format':'0.00%' if label=='Rejected %' else '0%' if label=='Total%' else '#,##0','border':1 if bg else 0})
                     if pd.notna(v): ws.write_number(i,j,float(v),cellfmt)
                     else: ws.write_blank(i,j,None,cellfmt)
             # Remove stale cells from the initial dataframe write in the spacer row.
@@ -270,9 +279,10 @@ with pd.ExcelWriter(output,engine='xlsxwriter') as writer:
                 ws.write(0,j,c,book.add_format({'bold':True,'bg_color':GREEN if c.startswith('D ') else DATE_RED if c == 'Starting Date' else NAVY,'font_color':'#FFFFFF','text_wrap':True}))
             for i,(label,row) in enumerate(df.iterrows(),1):
                 for j,v in enumerate([label]+list(row),0):
-                    c=(["Group"]+list(df.columns))[j]
-                    bg='#16365C' if label=='Grand Total' else '#E8F7EF' if c.startswith('D ') else '#EAF2FF' if c.startswith('R ') else '#F8FAFC'
-                    fmt=book.add_format({'bg_color':bg,'font_color':'#FFFFFF' if label=='Grand Total' else '#172B4D','bold':label=='Grand Total','num_format':'#,##0'})
+                    style = {'bg_color':'#F8FAFC','font_color':INK,'num_format':'#,##0'}
+                    if label == 'Grand Total':
+                        style.update(bg_color='#16365C', font_color='#FFFFFF', bold=True)
+                    fmt = book.add_format(style)
                     ws.write(i,j,v,fmt)
             ws.set_row(0,30)
 st.download_button('Download Excel report',output.getvalue(),'Warehouse_Report.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
