@@ -37,8 +37,8 @@ def prepare(file):
     desc=d['Item Description'].fillna('').str.lower(); d['Item Description']=desc
     d['Catgeory']=np.select([desc.str.contains('17 lay'),desc.str.contains('18 lay'),desc.str.contains('20 lay')],['17 Layers','18 Layers','20 Layers'],default='17 Layers')
     q=num(d['Net Dispatch Qty']); d['D Pallets']=q/d['Catgeory'].map({'17 Layers':9775,'18 Layers':10350,'20 Layers':11500}); d['D Top Frame']=d['D Pallets']
-    # 20-layer divisor inferred from reference totals; Mehran is excluded from layer pad dispatch.
-    d['D Layer Pads']=q/d['Catgeory'].map({'17 Layers':543,'18 Layers':544.5,'20 Layers':547.5})
+    # Confirmed DAX: Mehran is excluded only from layer pad dispatch.
+    d['D Layer Pads']=q/d['Catgeory'].map({'17 Layers':543,'18 Layers':544.5,'20 Layers':547.61}).fillna(1)
     d.loc[d['Group'].eq('Mehran Bottlers (Pvt) Ltd.'),'D Layer Pads']=0
     d['Date']=d['Dispatch Date']
     r=read('Recieved',['GRPO#','Posting Date','Vendor Code','Vendor Name','Item Code','Item Description','GRPO Qty','GRQty'])
