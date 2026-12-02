@@ -4,9 +4,13 @@ from io import BytesIO
 from engine import prepare, summary, detail, METRICS
 
 st.set_page_config(page_title='Warehouse Real Time',page_icon='📦',layout='wide')
-st.title('Warehouse Real Time')
-st.caption('Upload the six-sheet raw workbook. No SAP connection or Power Query refresh required.')
-upload=st.file_uploader('Raw Data workbook',type=['xlsx'])
+st.markdown("""<style>
+.block-container {padding-top: 2.8rem; padding-bottom: 1rem;}
+[data-testid="stVerticalBlock"] {gap: .55rem;}
+</style>""", unsafe_allow_html=True)
+st.markdown('### Warehouse Real Time')
+upload=st.sidebar.file_uploader('Raw Data workbook',type=['xlsx'])
+st.sidebar.caption('Upload the six-sheet raw workbook. No Power Query refresh required.')
 @st.cache_data(show_spinner=False,ttl=3600)
 def load(data):
     return prepare(BytesIO(data))
@@ -33,22 +37,51 @@ def display(df):
     styled=df.style.apply(row_style,axis=1).format('{:,.0f}',subset=numeric,na_rep='—')
     st.dataframe(styled,use_container_width=True,height=min(600,38*(len(df)+1)+8))
 
-def display_detail(df,heading,subtitle,monthly=False):
-    from html import escape
-    accent='#087f83' if monthly else '#17365d'
-    colors={'Dispatch':('#e7f8ee','#147443'),'Received':('#eaf1ff','#234d9b'),'Diff':('#fff0ed','#b63b37'),'Total%':('#f1f5f9','#475569'),'Rejected':('#fff4e5','#9a5413'),'Rejected %':('#fff4e5','#9a5413')}
-    html=f'<div style="max-width:720px;margin:12px auto 22px;border:1px solid #dce4ee;border-radius:15px;overflow:hidden;background:white;box-shadow:0 3px 12px #172b4d12;color:#172b4d"><div style="background:{accent};padding:13px 18px;color:white"><div style="font-size:12px;opacity:.85">{escape(subtitle)}</div><div style="font-size:18px;font-weight:700">{escape(heading)}</div></div><div style="padding:10px 14px 14px;overflow-x:auto"><table style="border-collapse:separate;border-spacing:0 4px;width:100%;font-size:13px;font-variant-numeric:tabular-nums"><thead><tr>'
-    for i,label in enumerate(['Description']+list(df.columns)):
-        html+=f'<th style="padding:6px 8px;color:#64748b;text-align:{"left" if i==0 else "right"};font-size:12px">{escape(label)}</th>'
-    html+='</tr></thead><tbody>'
-    for label,row in df.iterrows():
-        bg,fg=colors[label]
-        html+=f'<tr><td style="background:{bg};color:{fg};padding:8px;border-radius:7px 0 0 7px;font-weight:600">{escape(label)}</td>'
-        for i,v in enumerate(row):
-            value='—' if pd.isna(v) else (f'{v:.2%}' if label=='Rejected %' else f'{v:.0%}' if label=='Total%' else f'{v:,.0f}')
-            html+=f'<td style="background:{bg};color:#172b4d;text-align:right;padding:8px;font-weight:500;white-space:nowrap;{ "border-radius:0 7px 7px 0" if i==len(row)-1 else ""}">{value}</td>'
-        html+='</tr>'
-    st.markdown(html+'</tbody></table></div></div>',unsafe_allow_html=True)
+from PIL import Image, ImageDraw, ImageFont
+import re
+from zipfile import ZipFile, ZIP_DEFLATED
+
+def report_image(group, period, overall, monthly):
+    # Render at twice display resolution for crisp email attachments.
+    scale=2
+    im=Image.new('RGB',(1000*scale,385*scale),'#f3f6fa')
+    draw=ImageDraw.Draw(im)
+    def font(size,bold=False):
+        try:
+            return ImageFont.truetype('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',size*scale)
+        except OSError:
+            return ImageFont.load_default(size=size*scale)
+    def rect(x,y,w,h,fill,r=0,outline=None):
+        draw.rounded_rectangle((x*scale,y*scale,(x+w)*scale,(y+h)*scale),radius=r*scale,fill=fill,outline=outline,width=scale)
+    def text(x,y,value,size=13,bold=False,color='#24364b',anchor='lm'):
+        draw.text((x*scale,y*scale),str(value),font=font(size,bold),fill=color,anchor=anchor)
+    rect(12,12,976,65,'#17365d',12)
+    size=24
+    while draw.textlength(str(group),font=font(size,True))>930*scale and size>10: size-=1
+    text(500,34,group,size,True,'white','mm')
+    text(500,59,'PACKAGING MATERIAL STATUS  |  '+period.strftime('%B %Y').upper(),11,False,'#d8e5f5','mm')
+    styles={'Dispatch':('#e5f5eb','#167348'),'Received':('#e9f0fd','#23549a'),'Diff':('#fcebea','#ae3938'),'Total%':('#eef2f7','#475569'),'Rejected':('#fff2df','#9a5413'),'Rejected %':('#fff2df','#9a5413')}
+    for x,df,heading,sub,accent in [(12,overall,'Overall status','All available dates','#17365d'),(506,monthly,'Month-wise status',period.strftime('%B %Y'),'#087f83')]:
+        rect(x,88,482,265,'white',12,'#dce4ee')
+        text(x+14,107,heading,16,True,accent)
+        text(x+468,107,sub,11,False,'#64748b','rm')
+        rect(x+10,125,462,28,accent,5)
+        ends=[x+250,x+355,x+464]
+        text(x+18,139,'Description',12,True,'white')
+        for end,label in zip(ends,df.columns): text(end,139,label,12,True,'white','rm')
+        for i,(label,row) in enumerate(df.iterrows()):
+            y=158+i*30
+            bg,fg=styles[label]
+            rect(x+10,y,462,27,bg,5)
+            text(x+18,y+13.5,label,13,True,fg)
+            for end,v in zip(ends,row):
+                value='—' if pd.isna(v) else (f'{v:.2%}' if label=='Rejected %' else f'{v:.0%}' if label=='Total%' else f'{v:,.0f}')
+                text(end,y+13.5,value,13,True,'#24364b','rm')
+    text(500,369,'Warehouse Real Time  •  Quantities in units',11,False,'#64748b','mm')
+    out=BytesIO(); im.save(out,format='PNG'); return out.getvalue()
+
+def report_filename(group,period):
+    return re.sub(r'[^\w.-]+','_',str(group)).strip('_')+'_'+period.strftime('%Y-%m')+'.png'
 
 import calendar
 from html import escape
@@ -86,9 +119,18 @@ with t2:
     month,selected=filters('detail',True)
     monthly=summary(fact,groups,month.start_time,month.end_time)
     full_detail=detail(all_rows.loc[selected]); month_detail=detail(monthly.loc[selected])
-    st.subheader(str(selected))
-    display_detail(full_detail,str(selected),'Overall status · All available dates')
-    display_detail(month_detail,month.strftime('%B %Y'),'Month-wise status',True)
+    report=report_image(selected,month,full_detail,month_detail)
+    # Center a single report image; both panels fit inside one capture.
+    left,center,right=st.columns([1,5,1])
+    with center:
+        st.image(report,width=1000)
+        a,b=st.columns(2)
+        a.download_button('Download party image (PNG)',report,report_filename(selected,month),'image/png',key='party_png',use_container_width=True)
+        archive=BytesIO()
+        with ZipFile(archive,'w',ZIP_DEFLATED) as z:
+            for group in groups.index:
+                z.writestr(report_filename(group,month),report_image(group,month,detail(all_rows.loc[group]),detail(monthly.loc[group])))
+        b.download_button('Download all party images (ZIP)',archive.getvalue(),f'Party_Reports_{month.strftime("%Y-%m")}.zip','application/zip',key='all_png',use_container_width=True)
 with t3:
     st.write(f'Included rows: Dispatch {len(d):,} | Received {len(r):,} | Warehouse receiving {len(w):,}')
     for label,df in [('Dispatch',d),('Received',r),('Warehouse receiving',w)]:
