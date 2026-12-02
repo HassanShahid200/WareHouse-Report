@@ -1,15 +1,13 @@
-import calendar
-import re
-from functools import lru_cache
-from html import escape
-from io import BytesIO
-from zipfile import ZIP_DEFLATED, ZipFile
-
-import pandas as pd
 import streamlit as st
-from PIL import Image, ImageDraw, ImageFont
+import pandas as pd
+from io import BytesIO
+from engine import prepare, summary, customer_summary, detail, METRICS
 
-from engine import METRICS, customer_summary, detail, prepare, summary
+NAVY = '#17365D'
+GREEN = '#00B050'
+DATE_RED = '#843B3B'
+SUMMARY_METRICS = [*METRICS[:3], 'R Pallet', 'R Top Frame', 'R Layer_Pad']
+RECEIVED_LABELS = {'R Pallet': 'R Pallets', 'R Layer_Pad': 'R Layer Pads'}
 
 st.set_page_config(page_title='Warehouse Real Time',page_icon='📦',layout='wide')
 st.markdown("""<style>
@@ -42,121 +40,73 @@ years=sorted(fact.Date.dropna().dt.year.unique().tolist(),reverse=True)
 all_rows=summary(fact,groups)
 def with_total(df):
     return pd.concat([df,df.sum(numeric_only=True).to_frame().T.rename(index={0:'Grand Total'})])
-NAVY = '#163456'
-GREEN = '#00B050'
-DATE_RED = '#843B3B'
-INK = '#101827'
-RED = '#C00000'
-SUMMARY_METRICS = [*METRICS[:3], 'R Pallet', 'R Top Frame', 'R Layer_Pad']
-RECEIVED_LABELS = {'R Pallet': 'R Pallets', 'R Layer_Pad': 'R Layer Pads'}
+def display(df, height, customer_view=False, **options):
+    numeric = df.select_dtypes('number').columns
+    if customer_view:
+        dispatch = 'background-color:#fff1d6;color:#78350f'
+        received = 'background-color:#f2e8ff;color:#581c87'
+        neutral = 'background-color:#faf7ff;color:#3b245c'
+        total = 'background-color:#593684;color:white;font-weight:bold'
+    else:
+        dispatch = 'background-color:#e8f7ef;color:#14532d'
+        received = 'background-color:#eaf2ff;color:#1e40af'
+        neutral = 'background-color:#f8fafc;color:#334155'
+        total = 'background-color:#16365c;color:white;font-weight:bold'
 
-def summary_header_color(column):
-    if column == 'Starting Date':
-        return DATE_RED
-    if column.startswith('D '):
-        return GREEN
-    return NAVY
-
-def show_group_summary(df):
-    columns = ['Group', *df.columns]
-    header = ''.join(
-        f'<th style="background:{summary_header_color(col)};color:white;padding:4px;text-align:left">{escape(col)}</th>'
-        for col in columns
-    )
-    body = []
-    for group, row in df.iterrows():
-        total = group == 'Grand Total'
-        bg, fg = (NAVY, 'white') if total else ('#F7F9FB', INK)
-        weight = 'bold' if total else 'normal'
-        cells = [escape(str(group)), escape(str(row['Starting Date']))]
-        cells.extend(f'{value:,.0f}' if pd.notna(value) else '—' for value in row.iloc[1:])
-        body.append('<tr>' + ''.join(
-            f'<td style="background:{bg};color:{fg};font-weight:{weight};padding:3px 4px;'
-            f'text-align:{"right" if index >= 2 else "left"}">{value}</td>'
-            for index, value in enumerate(cells)
-        ) + '</tr>')
-    st.markdown(
-        '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;'
-        'white-space:nowrap"><thead><tr>' + header + '</tr></thead><tbody>'
-        + ''.join(body) + '</tbody></table></div>', unsafe_allow_html=True,
-    )
-
-def display_customers(df, height):
     def row_style(row):
-        if row['Customer Name'] == 'Grand Total':
-            return ['background-color:#593684;color:white;font-weight:bold'] * len(row)
+        if row.name == df.index[-1]:
+            return [total] * len(row)
         return [
-            'background-color:#fff1d6;color:#78350f' if col.startswith('D ')
-            else 'background-color:#f2e8ff;color:#581c87' if col.startswith('R ')
-            else 'background-color:#faf7ff;color:#3b245c'
+            dispatch if col.startswith('D ') else received if col.startswith('R ') else neutral
             for col in row.index
         ]
 
-    numeric = df.columns[df.columns.str.startswith(('D ', 'R '))]
     styled = df.style.apply(row_style, axis=1).format('{:,.0f}', subset=numeric, na_rep='—')
-    st.dataframe(styled, use_container_width=True, height=height, hide_index=True)
+    return st.dataframe(styled, use_container_width=True, height=height, **options)
 
-def detail_colors(label):
-    bg = '#EDF0F5' if label == 'Total%' else '#FFFFFF'
-    fg = {'Dispatch': '#07532F', 'Received': NAVY, 'Diff': '#8C2020',
-          'Rejected': RED, 'Rejected %': RED}.get(label, INK)
-    return bg, fg
-
-def detail_label(label):
-    return 'Rejected Qty' if label == 'Rejected' else label
-
+from PIL import Image, ImageDraw, ImageFont
+import re
+from zipfile import ZipFile, ZIP_DEFLATED
 
 def report_image(group, period, overall, monthly):
-    scale = 2
-    image = Image.new('RGB', (1000 * scale, 352 * scale), '#251E19')
-    draw = ImageDraw.Draw(image)
-
-    @lru_cache(maxsize=None)
-    def font(size):
+    # Render at twice display resolution for crisp email attachments.
+    scale=2
+    im=Image.new('RGB',(1000*scale,385*scale),'#f3f6fa')
+    draw=ImageDraw.Draw(im)
+    def font(size,bold=False):
         try:
-            return ImageFont.truetype('DejaVuSans-Bold.ttf', size * scale)
+            return ImageFont.truetype('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',size*scale)
         except OSError:
-            return ImageFont.load_default(size=size * scale)
-
-    def rect(x, y, width, height, fill, outline=None):
-        draw.rectangle((x * scale, y * scale, (x + width) * scale, (y + height) * scale),
-                       fill=fill, outline=outline)
-
-    def text(x, y, value, size=17, color=INK, anchor='lm'):
-        draw.text((x * scale, y * scale), str(value), font=font(size), fill=color, anchor=anchor)
-
-    rect(12, 12, 976, 315, '#FFFFFF')
-    rect(13, 13, 974, 44, NAVY)
-    size = 28
-    while draw.textlength(str(group), font=font(size)) > 950 * scale and size > 12:
-        size -= 1
-    text(500, 35, group, size, '#FFFFFF', 'mm')
-
-    panels = [
-        (13, 503, overall, 'Overall status | All available dates', NAVY),
-        (533, 455, monthly, 'Month-wise status | ' + period.strftime('%B %Y'), GREEN),
-    ]
-    for x, width, df, heading, accent in panels:
-        rect(x, 73, width, 42, accent)
-        text(x + width / 2, 94, heading, 18, '#FFFFFF', 'mm')
-        edges = [x, x + 136, x + 210, x + 312, x + width]
-        for left, right, label in zip(edges, edges[1:], ['Description', *df.columns]):
-            rect(left, 115, right - left, 30, '#DFE6EF', '#CED4DC')
-            text((left + right) / 2, 130, label, 16, anchor='mm')
-        for i, (label, row) in enumerate(df.iterrows()):
-            y = 145 + i * 30
-            bg, fg = detail_colors(label)
-            rect(edges[0], y, edges[1] - edges[0], 30, bg, '#D6D9DE')
-            text(x + 5, y + 15, detail_label(label), color=fg)
-            for left, right, value in zip(edges[1:], edges[2:], row):
-                rect(left, y, right - left, 30, bg, '#D6D9DE')
-                number_format = '.2%' if label == 'Rejected %' else '.0%' if label == 'Total%' else ',.0f'
-                formatted = '—' if pd.isna(value) else format(value, number_format)
-                color = RED if label.startswith('Rejected') or (label == 'Diff' and value < 0) else INK
-                text(right - 5, y + 15, formatted, color=color, anchor='rm')
-    out = BytesIO()
-    image.save(out, format='PNG')
-    return out.getvalue()
+            return ImageFont.load_default(size=size*scale)
+    def rect(x,y,w,h,fill,r=0,outline=None):
+        draw.rounded_rectangle((x*scale,y*scale,(x+w)*scale,(y+h)*scale),radius=r*scale,fill=fill,outline=outline,width=scale)
+    def text(x,y,value,size=13,bold=False,color='#101827',anchor='lm'):
+        draw.text((x*scale,y*scale),str(value),font=font(size,bold),fill=color,anchor=anchor)
+    rect(12,12,976,65,NAVY,12)
+    size=24
+    while draw.textlength(str(group),font=font(size,True))>930*scale and size>10: size-=1
+    text(500,34,group,size,True,'white','mm')
+    text(500,59,'PACKAGING MATERIAL STATUS  |  '+period.strftime('%B %Y').upper(),11,False,'#ffffff','mm')
+    styles={'Dispatch':('#e5f5eb','#07532f'),'Received':('#e9f0fd','#123b77'),'Diff':('#fcebea','#8c2020'),'Total%':('#eef2f7','#263244'),'Rejected':('#fff2df','#743807'),'Rejected %':('#fff2df','#743807')}
+    for x,df,heading,sub,accent in [(12,overall,'Overall status','All available dates',NAVY),(506,monthly,'Month-wise status',period.strftime('%B %Y'),GREEN)]:
+        rect(x,88,482,265,'white',12,'#dce4ee')
+        rect(x+10,94,462,26,accent,5)
+        text(x+14,107,heading,16,True,'white')
+        text(x+468,107,sub,11,False,'white','rm')
+        rect(x+10,125,462,28,accent,5)
+        ends=[x+250,x+355,x+464]
+        text(x+18,139,'Description',12,True,'white')
+        for end,label in zip(ends,df.columns): text(end,139,label,12,True,'white','rm')
+        for i,(label,row) in enumerate(df.iterrows()):
+            y=158+i*30
+            bg,fg=styles[label]
+            rect(x+10,y,462,27,bg,5)
+            text(x+18,y+13.5,label,13,True,fg)
+            for end,v in zip(ends,row):
+                value='-' if pd.isna(v) else (f'{v:.2%}' if label=='Rejected %' else f'{v:.0%}' if label=='Total%' else f'{v:,.0f}')
+                text(end,y+13.5,value,13,True,'#101827','rm')
+    text(500,369,'Warehouse Real Time  |  Quantities in units',11,False,'#344256','mm')
+    out=BytesIO(); im.save(out,format='PNG'); return out.getvalue()
 
 def report_filename(group,period):
     return re.sub(r'[^\w.-]+','_',str(group)).strip('_')+'_'+period.strftime('%Y-%m')+'.png'
@@ -170,18 +120,12 @@ def all_party_excel(groups, period, overall, monthly):
         sub = book.add_format({'bold':True,'font_color':'#FFFFFF','bg_color':NAVY,'align':'center','valign':'vcenter'})
         month_sub = book.add_format({'bold':True,'font_color':'#FFFFFF','bg_color':GREEN,'align':'center','valign':'vcenter'})
         head = book.add_format({'bold':True,'font_color':'#101827','bg_color':'#E2E8F0','align':'center','border':1,'border_color':'#CBD5E1'})
+        palette = {'Dispatch':('#E5F5EB','#07532F'),'Received':('#E9F0FD','#123B77'),'Diff':('#FCEBEA','#8C2020'),'Total%':('#EEF2F7','#263244'),'Rejected':('#FFF2DF','#743807'),'Rejected %':('#FFF2DF','#743807')}
         formats = {}
-        for label in ('Dispatch', 'Received', 'Diff', 'Total%', 'Rejected', 'Rejected %'):
-            bg, fg = detail_colors(label)
-            base = {'bg_color': bg, 'bold': True, 'font_color': fg, 'border': 1,
-                    'border_color': '#D6D9DE', 'valign': 'vcenter'}
-            formats[label, 0] = book.add_format(base)
-            formats[label, 1] = book.add_format({
-                **base, 'font_color': RED if label.startswith('Rejected') else INK,
-                'align': 'right',
-                'num_format': ('0.00%' if label == 'Rejected %' else '0%' if label == 'Total%'
-                               else '#,##0;[Red]-#,##0;0' if label == 'Diff' else '#,##0'),
-            })
+        for label,(bg,fg) in palette.items():
+            base={'bg_color':bg,'bold':True,'font_color':fg,'border':1,'border_color':'#D5DEE8','valign':'vcenter'}
+            formats[label,0]=book.add_format(base)
+            formats[label,1]=book.add_format({**base,'font_color':'#101827','align':'right','num_format':'0.00%' if label=='Rejected %' else '0%' if label=='Total%' else '#,##0;[Red]-#,##0;0'})
         used=set()
         for group in groups.index:
             name=re.sub(r"[\[\]:*?/\\]",' ',str(group)).strip(" '")[:31] or 'Party'
@@ -198,13 +142,15 @@ def all_party_excel(groups, period, overall, monthly):
             for offset,df in [(0,detail(overall.loc[group])),(5,detail(monthly.loc[group]))]:
                 for j,col in enumerate(['Description']+list(df.columns)): ws.write(3,offset+j,col,head)
                 for k,(label,row) in enumerate(df.iterrows(),4):
-                    ws.set_row(k,23); ws.write(k,offset,detail_label(label),formats[label,0])
+                    ws.set_row(k,23); ws.write(k,offset,label,formats[label,0])
                     for j,v in enumerate(row,1):
                         if pd.notna(v): ws.write_number(k,offset+j,float(v),formats[label,1])
                         else: ws.write_blank(k,offset+j,None,formats[label,1])
             ws.set_landscape(); ws.set_paper(9); ws.fit_to_pages(1,1); ws.print_area('A1:I10'); ws.center_horizontally(); ws.set_margins(.25,.25,.4,.4)
     return out.getvalue()
 
+import calendar
+from html import escape
 def filters(prefix,group=False):
     cols=st.columns(3 if group else 2)
     if group:
@@ -237,8 +183,8 @@ with t1:
             st.rerun()
         st.caption(period_label)
         st.markdown('🟨 Dispatch &nbsp;&nbsp; 🟪 Received', unsafe_allow_html=True)
-        customers = customer_summary(filtered, selected_group)[['Customer Name', 'SAP Code', *SUMMARY_METRICS]]
-        customers = customers.rename(columns=RECEIVED_LABELS)
+        customers = customer_summary(filtered, selected_group)
+        customers = customers[['Customer Name', 'SAP Code', *SUMMARY_METRICS]].rename(columns=RECEIVED_LABELS)
         if customers.empty:
             st.caption('No dispatch or receiving quantities for the selected period.')
             customer_table = customers
@@ -249,18 +195,28 @@ with t1:
             st.caption(hint)
             customer_table = with_total(customers.set_index('Customer Name'))
             customer_table = customer_table.rename_axis('Customer Name').reset_index()
-        display_customers(customer_table.fillna({'SAP Code': ''}), table_height)
+        display(customer_table.fillna({'SAP Code': ''}), table_height, customer_view=True, hide_index=True)
     else:
-        title.subheader('Group-wise summary')
+        title.markdown(
+            f'<h3 style="background-color:{NAVY};color:white">Group-wise summary</h3>',
+            unsafe_allow_html=True,
+        )
         st.caption(period_label)
-        show_group_summary(summary1)
-        if len(monthly1):
-            picker, action = st.columns([3, 1], vertical_alignment='bottom')
-            group = picker.selectbox('Group for customer breakdown', monthly1.index.tolist(),
-                                     key='summary_group_picker')
-            if action.button('View customers', key='summary_open'):
-                st.session_state['summary_drilldown_group'] = group
-                st.rerun()
+        st.markdown('🟩 Dispatch &nbsp;&nbsp; 🟦 Received', unsafe_allow_html=True)
+        st.caption('Select a group using the checkbox beside its name to see its customers.')
+
+        def open_customer_breakdown():
+            rows = st.session_state['summary_group_table'].selection.rows
+            if rows and rows[0] < len(monthly1):
+                st.session_state['summary_drilldown_group'] = monthly1.index[rows[0]]
+
+        display(
+            summary1.rename_axis('Group'),
+            table_height,
+            key='summary_group_table',
+            on_select=open_customer_breakdown,
+            selection_mode='single-row',
+        )
     total=detail(monthly1.sum()); recovery=total.loc['Received']/total.loc['Dispatch'].replace(0,float('nan'))
     st.write('Overall Percentage (Received / Dispatch)')
     cols=st.columns(3)
@@ -294,34 +250,28 @@ with pd.ExcelWriter(output,engine='xlsxwriter') as writer:
         ws.freeze_panes(1,1); ws.set_column(0,0,38); ws.set_column(1,len(df.columns),19,book.add_format({'num_format':'#,##0.00'}))
         if name in ['Summary 2','Month wise']:
             heading=selected if name=='Summary 2' else f'{selected} | Month Wise — {month.strftime("%b-%y")}'
-            accent = NAVY if name == 'Summary 2' else GREEN
-            ws.merge_range(0, 0, 0, 3, heading, book.add_format({
-                'bold': True, 'align': 'center', 'bg_color': accent, 'font_color': '#FFFFFF',
-            }))
-            ws.freeze_panes(2, 1)
-            head = book.add_format({'bold': True, 'border': 1, 'bg_color': '#DFE6EF'})
-            for j, column in enumerate(['Description', *df.columns]):
-                ws.write(1, j, column, head)
-            for i, (label, row) in enumerate(df.iterrows(), 2):
-                bg, fg = detail_colors(label)
-                base = {'bg_color': bg, 'bold': True, 'border': 1, 'border_color': '#D6D9DE'}
-                ws.write(i, 0, detail_label(label), book.add_format({**base, 'font_color': fg}))
-                cell_format = book.add_format({
-                    **base, 'font_color': RED if label.startswith('Rejected') else INK,
-                    'num_format': ('0.00%' if label == 'Rejected %' else '0%' if label == 'Total%'
-                                   else '#,##0;[Red]-#,##0;0' if label == 'Diff' else '#,##0'),
-                })
-                for j, value in enumerate(row, 1):
-                    if pd.notna(value):
-                        ws.write_number(i, j, float(value), cell_format)
-                    else:
-                        ws.write_blank(i, j, None, cell_format)
+            ws.merge_range(0,0,0,3,heading,book.add_format({'bold':True,'align':'center','bg_color':NAVY if name=='Summary 2' else GREEN,'font_color':'#FFFFFF'}))
+            ws.freeze_panes(2,1)
+            for j,c in enumerate(['Description']+list(df.columns)):
+                ws.write(1,j,c,book.add_format({'bold':True,'border':1}))
+            for i,(label,row) in enumerate(df.iterrows(),2):
+                if label.startswith('Rejected'): i+=1
+                bg={'Dispatch':'#00B050','Received':'#08265C','Diff':'#FF0000'}.get(label)
+                fmt=book.add_format({'font_color':'#FFFFFF','bg_color':bg,'border':1} if bg else {'font_color':'#D00000' if label.startswith('Rejected') else '#111111'})
+                ws.write(i,0,label,fmt)
+                for j,v in enumerate(row,1):
+                    cellfmt=book.add_format({'num_format':'0.00%' if label=='Rejected %' else '0%' if label=='Total%' else '#,##0','border':1 if bg else 0})
+                    if pd.notna(v): ws.write_number(i,j,float(v),cellfmt)
+                    else: ws.write_blank(i,j,None,cellfmt)
+            # Remove stale cells from the initial dataframe write in the spacer row.
+            for j in range(4): ws.write_blank(6,j,None,book.add_format())
         else:
             for j,c in enumerate(['Group']+list(df.columns)):
-                ws.write(0,j,c,book.add_format({'bold':True,'bg_color':summary_header_color(c),'font_color':'#FFFFFF','text_wrap':True}))
+                ws.write(0,j,c,book.add_format({'bold':True,'bg_color':GREEN if c.startswith('D ') else DATE_RED if c == 'Starting Date' else NAVY,'font_color':'#FFFFFF','text_wrap':True}))
             for i,(label,row) in enumerate(df.iterrows(),1):
                 for j,v in enumerate([label]+list(row),0):
-                    bg=NAVY if label=='Grand Total' else '#F7F9FB'
+                    c=(["Group"]+list(df.columns))[j]
+                    bg='#16365C' if label=='Grand Total' else '#E8F7EF' if c.startswith('D ') else '#EAF2FF' if c.startswith('R ') else '#F8FAFC'
                     fmt=book.add_format({'bg_color':bg,'font_color':'#FFFFFF' if label=='Grand Total' else '#172B4D','bold':label=='Grand Total','num_format':'#,##0'})
                     ws.write(i,j,v,fmt)
             ws.set_row(0,30)
