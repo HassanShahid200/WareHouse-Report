@@ -75,9 +75,9 @@ def report_image(group, period, overall, monthly):
             rect(x+10,y,462,27,bg,5)
             text(x+18,y+13.5,label,13,True,fg)
             for end,v in zip(ends,row):
-                value='—' if pd.isna(v) else (f'{v:.2%}' if label=='Rejected %' else f'{v:.0%}' if label=='Total%' else f'{v:,.0f}')
+                value='-' if pd.isna(v) else (f'{v:.2%}' if label=='Rejected %' else f'{v:.0%}' if label=='Total%' else f'{v:,.0f}')
                 text(end,y+13.5,value,13,True,'#101827','rm')
-    text(500,369,'Warehouse Real Time  •  Quantities in units',11,False,'#344256','mm')
+    text(500,369,'Warehouse Real Time  |  Quantities in units',11,False,'#344256','mm')
     out=BytesIO(); im.save(out,format='PNG'); return out.getvalue()
 
 def report_filename(group,period):
@@ -158,18 +158,16 @@ with t2:
     monthly=summary(fact,groups,month.start_time,month.end_time)
     full_detail=detail(all_rows.loc[selected]); month_detail=detail(monthly.loc[selected])
     report=report_image(selected,month,full_detail,month_detail)
-    # Center a single report image; both panels fit inside one capture.
-    left,center,right=st.columns([1,5,1])
-    with center:
-        st.image(report,width=1000)
-        a,b,c=st.columns(3)
-        a.download_button('Download party image (PNG)',report,report_filename(selected,month),'image/png',key='party_png',use_container_width=True)
-        archive=BytesIO()
-        with ZipFile(archive,'w',ZIP_DEFLATED) as z:
-            for group in groups.index:
-                z.writestr(report_filename(group,month),report_image(group,month,detail(all_rows.loc[group]),detail(monthly.loc[group])))
-        b.download_button('Download all party images (ZIP)',archive.getvalue(),f'Party_Reports_{month.strftime("%Y-%m")}.zip','application/zip',key='all_png',use_container_width=True)
-        c.download_button('Download all parties (Excel)',all_party_excel(groups,month,all_rows,monthly),f'All_Parties_Summary_2_{month.strftime("%Y-%m")}.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',key='all_excel',use_container_width=True)
+    # Match the full width of the Group, Year and Month filter row.
+    st.image(report,use_container_width=True)
+    a,b,c=st.columns(3)
+    a.download_button('Download party image (PNG)',report,report_filename(selected,month),'image/png',key='party_png',use_container_width=True)
+    archive=BytesIO()
+    with ZipFile(archive,'w',ZIP_DEFLATED) as z:
+        for group in groups.index:
+            z.writestr(report_filename(group,month),report_image(group,month,detail(all_rows.loc[group]),detail(monthly.loc[group])))
+    b.download_button('Download all party images (ZIP)',archive.getvalue(),f'Party_Reports_{month.strftime("%Y-%m")}.zip','application/zip',key='all_png',use_container_width=True)
+    c.download_button('Download all parties (Excel)',all_party_excel(groups,month,all_rows,monthly),f'All_Parties_Summary_2_{month.strftime("%Y-%m")}.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',key='all_excel',use_container_width=True)
 with t3:
     st.write(f'Included rows: Dispatch {len(d):,} | Received {len(r):,} | Warehouse receiving {len(w):,}')
     for label,df in [('Dispatch',d),('Received',r),('Warehouse receiving',w)]:
