@@ -28,12 +28,7 @@ st.set_page_config(page_title='Warehouse Real Time',page_icon='📦',layout='wid
 st.markdown("""<style>
 .block-container {padding-top: 2.8rem; padding-bottom: 1rem;}
 [data-testid="stVerticalBlock"] {gap: .55rem;}
-/* Hide the top-right toolbar/menu without hiding the sidebar toggle. */
-[data-testid="stToolbar"],
-[data-testid="stToolbarActions"],
-[data-testid="stMainMenu"],
-#MainMenu {display: none !important;}
-
+[data-testid="stToolbar"], [data-testid="stToolbarActions"], [data-testid="stMainMenu"], #MainMenu {display:none !important;}
 </style>""", unsafe_allow_html=True)
 st.markdown('### Warehouse Real Time')
 upload=st.sidebar.file_uploader('Raw Data workbook',type=['xlsx'])
@@ -395,9 +390,10 @@ with pd.ExcelWriter(output,engine='xlsxwriter') as writer:
 st.download_button('Download Excel report',output.getvalue(),'Warehouse_Report.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 # Server-side export: the customer gets only a standalone report viewer.
 from html_export import build_html
+from mobile_export import build_static_html, build_pdf
 st.divider()
-st.subheader('Shareable HTML Report')
-st.caption('Download an interactive mobile/laptop report without the workbook upload or report generator.')
+st.subheader('Shareable Warehouse Report')
+st.caption('Interactive HTML for browsers, static HTML for iPhone previews, or PDF for universal viewing. No workbook generator included.')
 include_audit = st.checkbox('Include detailed calculation audit', value=True, key='html_include_audit')
 if include_audit:
     st.caption('Audit contains transaction-level data and customer/vendor references. Share only with authorized recipients.')
@@ -410,7 +406,24 @@ try:
                                   {'tab':'summary', 'sy':str(year1), 'sm':str(month1),
                                    'dg':str(selected), 'dy':str(month.year), 'dm':str(month.month),
                                    'drill':st.session_state.get('summary_drilldown_group')})
-    st.download_button('Download HTML Report', html_report, 'Warehouse_Report.html',
+    st.download_button('Download Interactive HTML', html_report, 'Warehouse_Report.html',
                        'text/html', key='standalone_html', use_container_width=True)
+    @st.cache_data(show_spinner=False, ttl=3600)
+    def cached_static(summary_df, period_label, all_rows, monthly, month, html_report, include_audit):
+        details = [(g, detail(all_rows.loc[g]), detail(monthly.loc[g])) for g in all_rows.index]
+        return build_static_html(summary_df, period_label, details, month, html_report, include_audit)
+    static_report = cached_static(summary1, period_label, all_rows, monthly, month, html_report, include_audit)
+    st.download_button('Download iPhone-Friendly HTML', static_report, 'Warehouse_Report_iPhone.html',
+                       'text/html', key='static_html', use_container_width=True)
+    st.caption('iPhone HTML contains fixed Summary filters and all groups for the selected Summary 2 month; no JavaScript required.')
+    @st.cache_data(show_spinner=False, ttl=3600)
+    def cached_pdf(summary_df, period_label, all_rows, monthly, month, counts):
+        images = [(g, report_image(g, month, detail(all_rows.loc[g]), detail(monthly.loc[g]))) for g in all_rows.index]
+        return build_pdf(summary_df, period_label, images, month, counts)
+    pdf_report = cached_pdf(summary1, period_label, all_rows, monthly, month,
+                            {'Dispatch':len(d), 'Received':len(r), 'Warehouse receiving':len(w)})
+    st.download_button('Download PDF Report', pdf_report, 'Warehouse_Report.pdf',
+                       'application/pdf', key='pdf_report', use_container_width=True)
+    st.caption('PDF includes Summary, all parties for the selected month and audit row counts; detailed audit is in HTML.')
 except Exception as e:
     st.error(f'Unable to prepare HTML report: {e}')
