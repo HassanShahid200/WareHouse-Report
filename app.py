@@ -28,6 +28,12 @@ st.set_page_config(page_title='Warehouse Real Time',page_icon='📦',layout='wid
 st.markdown("""<style>
 .block-container {padding-top: 2.8rem; padding-bottom: 1rem;}
 [data-testid="stVerticalBlock"] {gap: .55rem;}
+/* Hide the top-right toolbar/menu without hiding the sidebar toggle. */
+[data-testid="stToolbar"],
+[data-testid="stToolbarActions"],
+[data-testid="stMainMenu"],
+#MainMenu {display: none !important;}
+
 </style>""", unsafe_allow_html=True)
 st.markdown('### Warehouse Real Time')
 upload=st.sidebar.file_uploader('Raw Data workbook',type=['xlsx'])
