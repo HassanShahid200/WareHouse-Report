@@ -72,7 +72,7 @@ def build_static_html(summary_df, period_label, details, period, interactive_htm
     sections.append('</main></body></html>')
     return ''.join(sections).encode('utf-8')
 
-def build_pdf(summary_df, period_label, detail_images, period, counts):
+def build_pdf(summary_df, period_label, detail_images, period):
     # Landscape PDF pages with the same existing Summary 2 image design.
     pages=[]
     W,H=1754,1240
@@ -113,10 +113,6 @@ def build_pdf(summary_df, period_label, detail_images, period, counts):
         pic.thumbnail((W-100,H-280))
         im.paste(pic,((W-pic.width)//2,(H-pic.height)//2))
         pages.append(im)
-    im,dr=page('Data audit — overview','Detailed transaction-level audit is available in the audit-enabled HTML report.')
-    for i,(k,v) in enumerate(counts.items()):
-        dr.text((55,220+i*60),f'{k}: {v:,} included rows',font=font(28),fill=NAVY)
-    pages.append(im)
     out=BytesIO()
     pages[0].save(out,format='PDF',save_all=True,append_images=pages[1:],resolution=150)
     return out.getvalue()
