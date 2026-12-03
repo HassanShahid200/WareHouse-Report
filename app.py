@@ -387,3 +387,24 @@ with pd.ExcelWriter(output,engine='xlsxwriter') as writer:
                     ws.write(i,j,v,fmt)
             ws.set_row(0,30)
 st.download_button('Download Excel report',output.getvalue(),'Warehouse_Report.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+# Server-side export: the customer gets only a standalone report viewer.
+from html_export import build_html
+st.divider()
+st.subheader('Shareable HTML Report')
+st.caption('Download an interactive mobile/laptop report without the workbook upload or report generator.')
+include_audit = st.checkbox('Include detailed calculation audit', value=True, key='html_include_audit')
+if include_audit:
+    st.caption('Audit contains transaction-level data and customer/vendor references. Share only with authorized recipients.')
+@st.cache_data(show_spinner=False, ttl=3600)
+def cached_html(fact, groups, d, r, w, workbook_bytes, source, include_audit, view):
+    return build_html(fact, groups, d, r, w, workbook_bytes, source, include_audit, view)
+try:
+    with st.spinner('Preparing shareable HTML report…'):
+        html_report = cached_html(fact, groups, d, r, w, upload.getvalue(), upload.name, include_audit,
+                                  {'tab':'summary', 'sy':str(year1), 'sm':str(month1),
+                                   'dg':str(selected), 'dy':str(month.year), 'dm':str(month.month),
+                                   'drill':st.session_state.get('summary_drilldown_group')})
+    st.download_button('Download HTML Report', html_report, 'Warehouse_Report.html',
+                       'text/html', key='standalone_html', use_container_width=True)
+except Exception as e:
+    st.error(f'Unable to prepare HTML report: {e}')
