@@ -417,13 +417,12 @@ try:
                        'text/html', key='static_html', use_container_width=True)
     st.caption('iPhone HTML contains fixed Summary filters and all groups for the selected Summary 2 month; no JavaScript required.')
     @st.cache_data(show_spinner=False, ttl=3600)
-    def cached_pdf(summary_df, period_label, all_rows, monthly, month, counts):
+    def cached_pdf(summary_df, period_label, all_rows, monthly, month):
         images = [(g, report_image(g, month, detail(all_rows.loc[g]), detail(monthly.loc[g]))) for g in all_rows.index]
-        return build_pdf(summary_df, period_label, images, month, counts)
-    pdf_report = cached_pdf(summary1, period_label, all_rows, monthly, month,
-                            {'Dispatch':len(d), 'Received':len(r), 'Warehouse receiving':len(w)})
+        return build_pdf(summary_df, period_label, images, month)
+    pdf_report = cached_pdf(summary1, period_label, all_rows, monthly, month)
     st.download_button('Download PDF Report', pdf_report, 'Warehouse_Report.pdf',
                        'application/pdf', key='pdf_report', use_container_width=True)
-    st.caption('PDF includes Summary, all parties for the selected month and audit row counts; detailed audit is in HTML.')
+    st.caption('PDF includes Summary and all parties for the selected month. No audit pages are included.')
 except Exception as e:
     st.error(f'Unable to prepare HTML report: {e}')
