@@ -1,3 +1,4 @@
+import calendar
 import pandas as pd
 import numpy as np
 from io import BytesIO
@@ -100,6 +101,17 @@ def customer_summary(fact, group):
     breakdown = rows.groupby(columns, as_index=False)[metrics].sum()
     return breakdown.drop(columns='Account Type').rename(columns={'Account': 'SAP Code'})
 
+def month_wise_summary(fact, year='All'):
+    f = fact if year == 'All' else fact[fact.Date.dt.year.eq(int(year))]
+    cols = [
+        'D Pallets', 'D Layer Pads', 'D Top Frame',
+        'R Pallet', 'R Layer_Pad', 'R Top Frame',
+        'Rejected Pallet', 'Rejected Layerpads', 'Rejected Top Frames',
+    ]
+    grouped = f.groupby(f.Date.dt.month)[cols].sum().reindex(range(1, 13), fill_value=0)
+    grouped.index = [calendar.month_name[m] for m in range(1, 13)]
+    totals = grouped.sum().to_frame().T.rename(index={0: 'Totals'})
+    return pd.concat([grouped, totals])
 
 def detail(row):
     a=pd.DataFrame([row[['D Pallets','D Top Frame','D Layer Pads']].to_numpy(),row[['R Pallet','R Top Frame','R Layer_Pad']].to_numpy(),row[['Rejected Pallet','Rejected Top Frames','Rejected Layerpads']].to_numpy()],index=['Dispatch','Received','Rejected'],columns=['Pallets','Top Frame','Layerpads'])
