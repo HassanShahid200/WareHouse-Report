@@ -7,7 +7,7 @@ input[type=checkbox]{margin-right:7px;cursor:pointer}#status{margin-top:8px} [hi
 @media(max-width:760px){main{padding:12px}h1{font-size:21px}.pair{grid-template-columns:1fr}.report-header h2{font-size:20px}.metric{font-size:19px}.metric small{font-size:12px}.summary th,.summary td{padding:7px}.summary td:first-child,.summary th:first-child{position:sticky;left:0;white-space:normal;min-width:150px;max-width:180px;background:inherit}.summary th:first-child{background:#173B50}.summary tfoot td:first-child{background:#16365C}.customer tfoot td:first-child{background:#593684}.detail td{font-size:12px}.detail th{font-size:11px}.bar button{width:100%}.upload input{width:100%}}
 @media print{.upload,.nav,.actions,.filters,#share,.muted.control,#back,button,input{display:none!important}main{padding:0}.wrap{overflow:visible}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pair{grid-template-columns:1fr 1fr}}
 </style></head><body><main><div class="bar"><h1>Warehouse Real Time</h1><p class="muted" id="reportMeta"></p></div>
-<section id="app" hidden><nav class="nav"><button data-tab="summary" class="active">Summary</button><button data-tab="detail">Summary 2</button><button data-tab="monthly">Month wise report</button><button data-tab="audit">Data audit</button></nav><section id="summary"><div class="filters"><label>Year<select id="sy"></select></label><label>Month<select id="sm"></select></label></div><div id="summaryContent"></div></section><section id="detail" hidden><div class="filters"><label>Group<select id="dg"></select></label><label>Year<select id="dy"></select></label><label>Month<select id="dm"></select></label></div><div id="detailContent"></div><div class="actions"><button id="partyPng" class="primary">Download party image (PNG)</button><button id="allPng">Download all party images (ZIP)</button><button id="partyXlsx">Download party Excel</button><button id="allXlsx">Download all parties (Excel)</button><button id="print">Print / Save PDF</button><button id="csvDetail">Download party CSV</button></div></section><section id="monthly" hidden><div class="filters" style="max-width:260px"><label>Year<select id="my"></select></label></div><div id="monthlyContent"></div></section><section id="audit" hidden><div id="auditContent"></div></section></section></main>
+<section id="app" hidden><nav class="nav"><button data-tab="summary" class="active">Summary</button><button data-tab="detail">Summary 2</button><button data-tab="monthly">Month wise report</button><button data-tab="audit">Data audit</button></nav><section id="summary"><div class="filters"><label>Year<select id="sy"></select></label><label>Month<select id="sm"></select></label></div><div id="summaryContent"></div></section><section id="detail" hidden><div class="filters"><label>Group<select id="dg"></select></label><label>Year<select id="dy"></select></label><label>Month<select id="dm"></select></label></div><div id="detailContent"></div><div class="actions"><button id="partyPng" class="primary">Download party image (PNG)</button><button id="allPng">Download all party images (ZIP)</button><button id="partyXlsx">Download party Excel</button><button id="allXlsx">Download all parties (Excel)</button><button id="print">Print / Save PDF</button><button id="csvDetail">Download party CSV</button></div></section><section id="monthly" hidden><div class="filters"><label>Year<select id="my"></select></label><label>Group<select id="mg"></select></label><label>Customer<select id="mc"></select></label></div><div id="monthlyContent"></div></section><section id="audit" hidden><div id="auditContent"></div></section></section></main>
 <script id="embedded" type="application/json">null</script>
 <script>
 'use strict';
@@ -22,14 +22,22 @@ function periodMeta(y,m){
   if(y==='All'&&m!=='All')return {text:months[Number(m)-1]+' · All Years',key:'All-'+String(m).padStart(2,'0'),heading:'Month-wise status'};
   return {text:months[Number(m)-1]+' '+y,key:y+'-'+String(m).padStart(2,'0'),heading:'Month-wise status'};
 }
+function refreshMonthlyCustomers(keepVal){
+  let g=$('mg').value;
+  let custs=[...new Set(data.rows.filter(x=>g==='All'||x.g===g).map(x=>x.n).filter(Boolean))].sort(sort);
+  let target=keepVal&&custs.includes(keepVal)?keepVal:'All';
+  option('mc',[['All','All'],...custs.map(c=>[c,c])],target);
+}
 function init(){
-  let years=[...new Set(data.rows.map(x=>x.m.slice(0,4)))].sort().reverse(), ys=years.map(x=>[x,x]), ms=months.map((x,i)=>[String(i+1),x]);
+  let years=[...new Set(data.rows.map(x=>x.m.slice(0,4)))].sort().reverse(), ys=years.map(x=>[x,x]), ms=months.map((x,i)=>[String(i+1),x]), gs=data.groups.map(([g])=>[g,g]);
   option('sy',[['All','All'],...ys],'All');
   option('sm',[['All','All'],...ms],'All');
-  option('dg',data.groups.map(([g])=>[g,g]),data.groups[0][0]);
+  option('dg',gs,data.groups[0][0]);
   option('dy',[['All','All'],...ys],'All');
   option('dm',[['All','All'],...ms],'All');
   option('my',[['All','All'],...ys],'All');
+  option('mg',[['All','All'],...gs],'All');
+  refreshMonthlyCustomers('All');
   allowedTabs=Array.isArray(data.tabs)&&data.tabs.length?data.tabs.filter(t=>allTabs.includes(t)):allTabs;
   if(!allowedTabs.length)allowedTabs=allTabs;
   document.querySelectorAll('[data-tab]').forEach(b=>{b.hidden=!allowedTabs.includes(b.dataset.tab)});
@@ -52,7 +60,9 @@ function panel(title,sub,a,accent){return '<div class="detail"><div class="detai
 function detailData(){let g=$('dg').value,y=$('dy').value,m=$('dm').value,pm=periodMeta(y,m);return {g,y,m,a:sums(data.rows).get(g),b:sums(filtered(y,m)).get(g),period:pm.text,key:pm.key,heading:pm.heading}}
 function renderDetail(){let {g,a,b,period,heading}=detailData();$('detailContent').innerHTML='<div class="report"><div class="report-header"><h2>'+esc(g)+'</h2><p>PACKAGING MATERIAL STATUS &nbsp; | &nbsp; '+esc(period.toUpperCase())+'</p></div><div class="pair">'+panel('Overall status','All available dates',a,'#17365D')+panel(heading,period,b,'#00B050')+'</div><div class="foot">Warehouse Real Time &nbsp; | &nbsp; Quantities in units</div></div>'}
 function renderMonthly(){
-  let y=$('my').value, rows=filtered(y,'All'), buckets=Array.from({length:12},()=>zero());
+  let y=$('my').value, g=$('mg').value, c=$('mc').value;
+  let rows=filtered(y,'All').filter(x=>(g==='All'||x.g===g)&&(c==='All'||x.n===c));
+  let buckets=Array.from({length:12},()=>zero());
   for(let x of rows){let idx=Number(x.m.slice(5))-1; if(idx>=0&&idx<12)buckets[idx]=add(buckets[idx],x.a)}
   const order=[0,2,1,3,5,4,6,8,7];
   let totals=buckets.reduce(add,zero());
@@ -61,7 +71,8 @@ function renderMonthly(){
     return '<tr><td>'+name+'</td><td class="mw-disp">'+v[0]+'</td><td class="mw-disp">'+v[1]+'</td><td class="mw-disp">'+v[2]+'</td><td class="mw-ret">'+v[3]+'</td><td class="mw-ret">'+v[4]+'</td><td class="mw-ret">'+v[5]+'</td><td class="mw-rej">'+v[6]+'</td><td class="mw-rej">'+v[7]+'</td><td class="mw-rej">'+v[8]+'</td></tr>';
   }).join('');
   let tv=order.map(k=>fmt(totals[k]));
-  $('monthlyContent').innerHTML='<p class="muted">'+(y==='All'?'All years':'Year · '+esc(y))+'</p><div class="wrap"><table class="mw-table"><thead><tr><th></th><th colspan="3" class="mw-disp">Dispatches</th><th colspan="3" class="mw-ret">Returned</th><th colspan="3" class="mw-rej">Rejections</th></tr><tr><th>Months</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-disp">Top Frames</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-ret">Top Frames</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-rej">Top Frames</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td>Totals</td><td class="mw-pal">'+tv[0]+'</td><td class="mw-lp">'+tv[1]+'</td><td class="mw-top-disp">'+tv[2]+'</td><td class="mw-pal">'+tv[3]+'</td><td class="mw-lp">'+tv[4]+'</td><td class="mw-top-ret">'+tv[5]+'</td><td class="mw-pal">'+tv[6]+'</td><td class="mw-lp">'+tv[7]+'</td><td class="mw-top-rej">'+tv[8]+'</td></tr></tfoot></table></div>';
+  let caption=[y==='All'?'All years':'Year: '+esc(y), g==='All'?'All groups':'Group: '+esc(g), c==='All'?'All customers':'Customer: '+esc(c)].join(' · ');
+  $('monthlyContent').innerHTML='<p class="muted">'+caption+'</p><div class="wrap"><table class="mw-table"><thead><tr><th></th><th colspan="3" class="mw-disp">Dispatches</th><th colspan="3" class="mw-ret">Returned</th><th colspan="3" class="mw-rej">Rejections</th></tr><tr><th>Months</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-disp">Top Frames</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-ret">Top Frames</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-rej">Top Frames</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td>Totals</td><td class="mw-pal">'+tv[0]+'</td><td class="mw-lp">'+tv[1]+'</td><td class="mw-top-disp">'+tv[2]+'</td><td class="mw-pal">'+tv[3]+'</td><td class="mw-lp">'+tv[4]+'</td><td class="mw-top-ret">'+tv[5]+'</td><td class="mw-pal">'+tv[6]+'</td><td class="mw-lp">'+tv[7]+'</td><td class="mw-top-rej">'+tv[8]+'</td></tr></tfoot></table></div>';
 }
 function renderAudit(){
 let html='<h2 class="heading">Data audit — calculation working</h2><p><strong>Source workbook SHA-256:</strong> <span style="overflow-wrap:anywhere">'+esc(data.meta.sha256)+'</span></p><p>Included rows: '+Object.entries(data.counts).map(([k,v])=>esc(k)+' '+fmt(v)).join(' | ')+'</p><div class="audit-rules"><h2>Dispatch layer conversion rules</h2><div class="wrap"><table><thead><tr><th>Category</th><th>Pallet / Top Frame divisor</th><th>Layer Pad divisor</th></tr></thead><tbody><tr><td>17 Layers (default)</td><td>9,775</td><td>543</td></tr><tr><td>18 Layers</td><td>10,350</td><td>544.5</td></tr><tr><td>20 Layers</td><td>11,500</td><td>547.61</td></tr></tbody></table></div><p><strong>Dispatch:</strong> Net Dispatch Qty ÷ respective divisor. D Top Frame = D Pallets. Mehran Bottlers (Pvt) Ltd. layer pads = 0. Classification comes from Item Description (17 lay, 18 lay, 20 lay; otherwise 17 Layers).</p><p><strong>Dispatch filters:</strong> after 31-Dec-2023, allowed can Item Groups, customer master match, Starting Date cutoff, and Coke / MBL delivery reference match for designated customer codes.</p><p><strong>Received:</strong> GRPO Qty − GRQty; classify by Item Description into Pallets, Top Frame or Layer Pads. Ends wooden pallet descriptions are excluded. Vendor codes with a shared customer mapping are retained as group-level receipts.</p><p><strong>Warehouse receiving:</strong> matched customer code; rejected quantities taken directly from receiving data. Starting Date cutoff is not applied to this table.</p></div>';
@@ -87,6 +98,8 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.t
 for(let id of ['sy','sm'])$(id).onchange=render;
 for(let id of ['dg','dy','dm'])$(id).onchange=renderDetail;
 $('my').onchange=renderMonthly;
+$('mg').onchange=()=>{refreshMonthlyCustomers('All');renderMonthly()};
+$('mc').onchange=renderMonthly;
 $('print').onclick=()=>window.print();
 $('csvDetail').onclick=()=>{let {g,a,b,period,heading}=detailData();csv(g+'_'+period,[['Description','Pallets','Top Frame','Layerpads'],['Overall status'],...detailRows(a).map(([l,v])=>[l,...v.map(n=>value(l,n))]),[heading,period],...detailRows(b).map(([l,v])=>[l,...v.map(n=>value(l,n))])])};
 // Standalone OOXML and ZIP exports: no external libraries or network requests.
@@ -121,7 +134,8 @@ if(embedded){
   $('reportMeta').textContent='Report ID: '+data.meta.id+' | Generated: '+data.meta.generated+' | Source: '+data.meta.source;
   init();
   if(data.view){
-    for(let k of ['sy','sm','dg','dy','dm','my']){if(data.view[k]!=null&&$(k))$(k).value=data.view[k]}
+    for(let k of ['sy','sm','dg','dy','dm','my','mg']){if(data.view[k]!=null&&$(k))$(k).value=data.view[k]}
+    refreshMonthlyCustomers(data.view.mc||'All');
     drill=data.view.drill;
     render();renderDetail();renderMonthly();
     tab(data.view.tab||allowedTabs[0]);
