@@ -342,11 +342,11 @@ def all_party_excel(groups, period_text, overall, monthly, panel_heading='Month-
             ws.set_landscape(); ws.set_paper(9); ws.fit_to_pages(1, 1); ws.print_area('A1:I10'); ws.center_horizontally(); ws.set_margins(.25, .25, .4, .4)
     return out.getvalue()
 
-def write_month_wise_sheet(writer, df, year_label):
+def write_month_wise_sheet(writer, df, filter_label):
     book = writer.book
     ws = book.add_worksheet('Month wise report')
     writer.sheets['Month wise report'] = ws
-    ws.set_column('A:A', 16)
+    ws.set_column('A:A', 18)
     ws.set_column('B:J', 14)
     f_disp = book.add_format({'bold': True, 'align': 'center', 'bg_color': '#E2EFDA', 'border': 1, 'border_color': '#D5DEE8'})
     f_ret = book.add_format({'bold': True, 'align': 'center', 'bg_color': '#EDEDED', 'border': 1, 'border_color': '#D5DEE8'})
@@ -365,7 +365,7 @@ def write_month_wise_sheet(writer, df, year_label):
         book.add_format({'align': 'center', 'bg_color': '#EDEDED', 'border': 1, 'border_color': '#D5DEE8', 'num_format': '#,##0'}),
         book.add_format({'align': 'center', 'bg_color': '#FFF2CC', 'border': 1, 'border_color': '#D5DEE8', 'num_format': '#,##0'}),
     ]
-    ws.write(0, 0, f'Year: {year_label}', f_lbl)
+    ws.write(0, 0, filter_label, f_lbl)
     ws.merge_range(0, 1, 0, 3, 'Dispatches', f_disp)
     ws.merge_range(0, 4, 0, 6, 'Returned', f_ret)
     ws.merge_range(0, 7, 0, 9, 'Rejections', f_rej)
@@ -479,10 +479,19 @@ with t2:
     c.download_button('Download all parties (Excel)', all_party_excel(groups, period2_text, all_rows, monthly, panel2_heading), f'All_Parties_Summary_2_{period2_key}.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', key='all_excel', use_container_width=True)
 
 with t_month:
-    mw_col, _ = st.columns([1, 3])
-    month_wise_year = mw_col.selectbox('Year', ['All'] + years, key='month_wise_year')
-    month_wise_df = month_wise_summary(fact, month_wise_year)
-    st.caption('All years' if month_wise_year == 'All' else f'Year · {month_wise_year}')
+    mw_c1, mw_c2, mw_c3 = st.columns(3)
+    month_wise_year = mw_c1.selectbox('Year', ['All'] + years, key='month_wise_year')
+    month_wise_group = mw_c2.selectbox('Group', ['All'] + groups.index.tolist(), key='month_wise_group')
+    cust_scope = fact if month_wise_group == 'All' else fact[fact['Group'].eq(month_wise_group)]
+    mw_customers = sorted(cust_scope['Customer Name'].dropna().astype(str).unique().tolist())
+    month_wise_customer = mw_c3.selectbox('Customer', ['All'] + mw_customers, key=f'month_wise_customer_{month_wise_group}')
+    month_wise_df = month_wise_summary(fact, month_wise_year, month_wise_group, month_wise_customer)
+    mw_caption = ' · '.join([
+        'All years' if month_wise_year == 'All' else f'Year: {month_wise_year}',
+        'All groups' if month_wise_group == 'All' else f'Group: {month_wise_group}',
+        'All customers' if month_wise_customer == 'All' else f'Customer: {month_wise_customer}',
+    ])
+    st.caption(mw_caption)
     st.markdown(render_month_wise_html(month_wise_df), unsafe_allow_html=True)
 
 with t3:
@@ -530,7 +539,7 @@ with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
                     fmt = book.add_format(style)
                     ws.write(i, j, v, fmt)
             ws.set_row(0, 30)
-    write_month_wise_sheet(writer, month_wise_df, str(month_wise_year))
+    write_month_wise_sheet(writer, month_wise_df, mw_caption)
 
 st.download_button('Download Excel report', output.getvalue(), 'Warehouse_Report.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
@@ -572,7 +581,7 @@ else:
                     'tab': selected_tabs[0],
                     'sy': str(year1), 'sm': str(month1),
                     'dg': str(selected), 'dy': str(year2), 'dm': str(month2),
-                    'my': str(month_wise_year),
+                    'my': str(month_wise_year), 'mg': str(month_wise_group), 'mc': str(month_wise_customer),
                     'drill': st.session_state.get('summary_drilldown_group'),
                 },
                 tuple(selected_tabs),
