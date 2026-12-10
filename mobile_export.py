@@ -1,7 +1,6 @@
 """Static, script-free HTML and multipage PDF exports."""
 from html import escape
 from io import BytesIO
-from pathlib import Path
 import json
 import re
 import pandas as pd
@@ -22,6 +21,9 @@ def fmt(v, label=''):
         return f'{v:,.0f}'
     return str(v)
 
+def period_str(period):
+    return period.strftime('%B %Y') if hasattr(period, 'strftime') else str(period)
+
 def static_table(df, index_label, detail=False):
     headers = [index_label, *df.columns]
     out = ['<table><thead><tr>']
@@ -38,23 +40,24 @@ def static_table(df, index_label, detail=False):
         out.append('</tr>')
     return '<div class="wrap">'+''.join(out)+'</tbody></table></div>'
 
-def build_static_html(summary_df, period_label, details, period, interactive_html, include_audit):
+def build_static_html(summary_df, period_label, details, period, interactive_html, include_audit, panel_heading='Month-wise status'):
     # The existing server export already contains exactly the audit selected by the user.
     match = re.search(rb'<script id="embedded" type="application/json">(.*?)</script>', interactive_html, re.S)
     if not match: raise ValueError('Missing report information')
     payload=json.loads(match.group(1))
     meta=payload['meta']
+    p_text = period_str(period)
     sections=['<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warehouse Real Time</title><style>body{font:14px Arial,sans-serif;color:#101827;background:#fff;margin:0;padding:12px}main{max-width:1300px;margin:auto}h1{font-size:25px}h2{background:#17365D;color:white;padding:10px;border-radius:5px}h3{color:#17365D}.wrap{overflow-x:auto;max-width:100%;margin-bottom:16px}table{border-collapse:collapse;min-width:100%;font-size:13px}td,th{border:1px solid #dce4ee;padding:7px;text-align:right;white-space:nowrap}th:first-child{text-align:left;white-space:normal;min-width:110px}thead th{color:white;background:#17365D}tbody th,tbody td{background:#F8FAFC}.total th,.total td{background:#16365C;color:white;font-weight:bold}.rejected{color:#C00000}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair table{width:100%;table-layout:fixed}.pair td{white-space:normal;overflow-wrap:anywhere}.pair th:first-child{min-width:0;width:32%}.pair th{white-space:normal}.party{margin-bottom:22px;border:1px solid #dce4ee;padding:10px;border-radius:8px}.panel{min-width:0}.muted{color:#526074;font-size:12px}nav a{display:inline-block;padding:8px;color:#17365D}a{color:#17365D}@media(max-width:760px){.pair{grid-template-columns:1fr}body{padding:7px}td,th{padding:5px}h1{font-size:21px}}@media print{.wrap{overflow:visible}.party{break-inside:avoid}}</style></head><body><main>',
               '<h1>Warehouse Real Time</h1><p class="muted">Offline static report — no scripts required</p>',
               '<p class="muted">Report ID: '+escape(meta['id'])+' | Generated: '+escape(meta['generated'])+' | Source: '+escape(meta['source'])+'</p>',
               '<nav><a href="#summary">Summary</a><a href="#detail">Summary 2</a><a href="#audit">Data Audit</a></nav>',
               '<h2 id="summary">Summary — Group-wise</h2><p>'+escape(period_label)+'</p>',
               static_table(summary_df,'Group'),
-              '<h2 id="detail">Summary 2 — '+escape(period.strftime('%B %Y'))+'</h2>']
+              '<h2 id="detail">Summary 2 — '+escape(p_text)+'</h2>']
     for group,overall,monthly in details:
         sections.extend(['<section class="party"><h3>'+escape(str(group))+'</h3><div class="pair">',
                          '<div class="panel"><h3>Overall status</h3>'+static_table(overall,'Description',True)+'</div>',
-                         '<div class="panel"><h3 style="color:#008040">Month-wise status</h3>'+static_table(monthly,'Description',True)+'</div></div></section>'])
+                         '<div class="panel"><h3 style="color:#008040">'+escape(panel_heading)+'</h3>'+static_table(monthly,'Description',True)+'</div></div></section>'])
     sections.append('<h2 id="audit">Data Audit</h2><p>Included rows: '+escape(' | '.join(f'{k}: {v:,}' for k,v in payload['counts'].items()))+'</p>')
     sections.append('<p class="muted" style="overflow-wrap:anywhere">Source SHA-256: '+escape(meta['sha256'])+'</p>')
     if include_audit and payload.get('audit'):
@@ -76,6 +79,7 @@ def build_pdf(summary_df, period_label, detail_images, period):
     # Landscape PDF pages with the same existing Summary 2 image design.
     pages=[]
     W,H=1754,1240
+    p_text = period_str(period)
     def font(size,bold=False):
         try: return ImageFont.truetype('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',size)
         except OSError: return ImageFont.load_default(size=size)
@@ -108,7 +112,7 @@ def build_pdf(summary_df, period_label, detail_images, period):
             y+=36
         pages.append(im)
     for group,png in detail_images:
-        im,dr=page('Summary 2 — Packaging Material Status',period.strftime('%B %Y'))
+        im,dr=page('Summary 2 — Packaging Material Status',p_text)
         pic=Image.open(BytesIO(png)).convert('RGB')
         pic.thumbnail((W-100,H-280))
         im.paste(pic,((W-pic.width)//2,(H-pic.height)//2))
