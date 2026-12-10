@@ -9,11 +9,14 @@ import pandas as pd
 REPORT_METRICS = ['D Pallets', 'D Top Frame', 'D Layer Pads',
                   'R Pallet', 'R Top Frame', 'R Layer_Pad',
                   'Rejected Pallet', 'Rejected Top Frames', 'Rejected Layerpads']
+DEFAULT_TABS = ['summary', 'detail', 'monthly', 'audit']
 
 def records(df):
     return json.loads(df.to_json(orient='records', date_format='iso', double_precision=15))
 
-def build_html(fact, groups, d, r, w, workbook_bytes, source, include_audit, view):
+def build_html(fact, groups, d, r, w, workbook_bytes, source, include_audit, view, tabs=None):
+    selected_tabs = [t for t in (tabs or DEFAULT_TABS) if t in DEFAULT_TABS] or DEFAULT_TABS
+    include_audit = bool(include_audit and 'audit' in selected_tabs)
     f = fact.copy()
     f['m'] = f.Date.dt.strftime('%Y-%m')
     keys = ['Group', 'm', 'Account', 'Account Type', 'Customer Name']
@@ -55,7 +58,7 @@ def build_html(fact, groups, d, r, w, workbook_bytes, source, include_audit, vie
     now = datetime.now(timezone(timedelta(hours=5)))
     payload = {'groups': [[str(g), dt.strftime('%Y-%m-%d')] for g,dt in groups.items()],
                'rows': rows, 'counts': {'Dispatch':len(d),'Received':len(r),'Warehouse receiving':len(w)},
-               'audit': audit, 'view': view,
+               'audit': audit, 'view': view, 'tabs': selected_tabs,
                'meta': {'id': 'WH-'+now.strftime('%Y%m%d-%H%M%S')+'-'+checksum[:8],
                         'generated': now.strftime('%d-%b-%Y %I:%M:%S %p PKT'), 'source': source,
                         'sha256': checksum, 'audit_included': bool(include_audit)}}
