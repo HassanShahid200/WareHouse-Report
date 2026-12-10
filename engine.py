@@ -7,7 +7,7 @@ METRICS=['D Pallets','D Top Frame','D Layer Pads','R Top Frame','R Pallet','R La
 
 def prepare(file):
     try: x=pd.ExcelFile(file,engine='calamine')
-    except ImportError: x=pd.ExcelFile(file,engine='openpyxl')
+    except (ImportError, ValueError): x=pd.ExcelFile(file,engine='openpyxl')
     def read(name,cols,optional=()):
         s=next((s for s in x.sheet_names if s.strip().lower()==name.lower()),None)
         if s is None: raise ValueError(f'Missing worksheet: {name}')
@@ -101,8 +101,14 @@ def customer_summary(fact, group):
     breakdown = rows.groupby(columns, as_index=False)[metrics].sum()
     return breakdown.drop(columns='Account Type').rename(columns={'Account': 'SAP Code'})
 
-def month_wise_summary(fact, year='All'):
-    f = fact if year == 'All' else fact[fact.Date.dt.year.eq(int(year))]
+def month_wise_summary(fact, year='All', group='All', customer='All'):
+    f = fact
+    if year != 'All':
+        f = f[f.Date.dt.year.eq(int(year))]
+    if group != 'All':
+        f = f[f['Group'].eq(group)]
+    if customer != 'All':
+        f = f[f['Customer Name'].eq(customer)]
     cols = [
         'D Pallets', 'D Layer Pads', 'D Top Frame',
         'R Pallet', 'R Layer_Pad', 'R Top Frame',
