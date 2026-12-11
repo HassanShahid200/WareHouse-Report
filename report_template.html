@@ -1,14 +1,162 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warehouse Real Time</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PABC Warehouse Returnable Report</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:white;color:#101827;font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1500px;margin:auto;padding:24px}h1{font-size:25px;margin:0 0 18px}h2{font-size:19px;margin:12px 0 6px}p{margin:7px 0}button,select,input{font:inherit}button,select,input[type=file]{border:1px solid #cbd5e1;background:white;color:#101827;border-radius:7px;padding:9px 12px}button{cursor:pointer}button.primary{background:#17365D;color:white;border-color:#17365D}button:hover{filter:brightness(.95)}button:disabled{opacity:.5;cursor:not-allowed}.upload{background:#f8fafc;border:1px solid #dce4ee;border-radius:9px;padding:15px;margin-bottom:14px}.bar,.filters,.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bar{justify-content:space-between}.filters .f-item{flex:1;min-width:160px;display:grid;gap:5px;font-weight:500}.filters .f-lbl{font-size:13px;color:#334155}.nav{border-bottom:1px solid #ddd;margin:18px 0}.nav button{border:none;border-radius:0;border-bottom:3px solid transparent}.nav button.active{border-bottom-color:#ff4b4b;color:#c00000;font-weight:600}.muted{color:#526074;font-size:13px}.error{color:#c00000;white-space:pre-wrap}.heading{background:#17365D;color:white;padding:7px 10px;border-radius:3px}.wrap{overflow:auto;border-radius:6px;max-width:100%;margin:8px 0 14px}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:6px 8px;text-align:left}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.summary th{color:white}.summary tbody{background:#F8FAFC}.summary tfoot{background:#16365C;color:white;font-weight:bold}.summary td:first-child{font-weight:500}.customer tbody .d{background:#fff1d6;color:#78350f}.customer tbody .r{background:#f2e8ff;color:#581c87}.customer tbody td{background:#faf7ff;color:#3b245c}.customer tfoot{background:#593684}.customer th{background:#dfe6ef;color:#101827}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.metric{font-size:26px;font-weight:650}.metric small{display:block;font-size:14px;font-weight:400}.report{background:#f3f6fa;padding:12px;border-radius:8px;margin-top:14px}.report-header{background:#17365D;color:white;padding:14px;text-align:center;border-radius:12px}.report-header h2{font-size:24px;margin:0 0 4px}.report-header p{font-size:12px;margin:0}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}.detail{background:white;border:1px solid #dce4ee;border-radius:12px;padding:10px;min-width:0}.detail-head{display:flex;justify-content:space-between;gap:8px;background:#17365D;color:white;padding:6px;border-radius:5px;font-weight:700;flex-wrap:wrap}.detail-head small{font-weight:400}.detail table{white-space:normal;table-layout:fixed}.detail th{background:#DFE6EF;font-size:12px}.detail td{font-weight:700;padding:9px 4px;overflow-wrap:anywhere}.detail th:first-child{width:30%}.foot{text-align:center;color:#344256;font-size:12px;padding-top:12px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.audit{margin:12px 0}.audit table{font-size:12px}.audit summary{cursor:pointer;font-weight:700;color:#17365D;padding:8px 0}.audit th{background:#17365D;color:white;position:sticky;top:0;z-index:1}.audit td{border-bottom:1px solid #dce4ee}.audit td.calc{background:#e7f7ed;color:#07532F;font-weight:600}.audit tr:nth-child(even){background:#f8fafc}.audit-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.audit-tools input,.audit-tools select{max-width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:8px}.audit .wrap{max-height:440px}.audit-rules{background:#f8fafc;border:1px solid #dce4ee;border-radius:8px;padding:12px}.audit-rules table{white-space:normal}.audit-rules th{background:#17365D;color:white}.audit-rules td{border-bottom:1px solid #dce4ee}
-.mw-table th,.mw-table td{padding:7px 12px;border:1px solid #e2e8f0;text-align:center}.mw-table th:first-child,.mw-table td:first-child{text-align:left;background:#fff;min-width:130px}.mw-table .mw-disp{background:#E2EFDA}.mw-table .mw-ret{background:#EDEDED}.mw-table .mw-rej{background:#FFF2CC}.mw-table .mw-pal{background:#92D050;font-weight:700}.mw-table .mw-lp{background:#D9D9D9;font-weight:700}.mw-table .mw-top-disp{background:#E2EFDA;font-weight:700}.mw-table .mw-top-ret{background:#EDEDED;font-weight:700}.mw-table .mw-top-rej{background:#FFF2CC;font-weight:700}.mw-table thead th{font-weight:700}.mw-table tfoot td{font-weight:700;border-top:2px solid #cbd5e1}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#101827;font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1540px;margin:auto;padding:20px 24px 36px}
+h1{font-size:24px;margin:0;color:#17365D;letter-spacing:-.2px}
+h2{font-size:18px;margin:12px 0 6px;color:#17365D}
+h3{font-size:15px;margin:10px 0 6px;color:#17365D}
+p{margin:6px 0}
+button,select,input{font:inherit}
+button,select,input[type=file]{border:1px solid #cbd5e1;background:#fff;color:#101827;border-radius:8px;padding:8px 13px}
+button{cursor:pointer;font-weight:500;transition:all .15s ease}
+button.primary{background:#17365D;color:#fff;border-color:#17365D}
+button.success{background:#008040;color:#fff;border-color:#008040}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Brand Header */
+.brand-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #dce4ee;border-top:4px solid #0B4F28;border-radius:12px;padding:14px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.brand-left{display:flex;align-items:center;gap:14px}
+.brand-logo{height:58px;width:auto;object-fit:contain;display:block}
+.brand-titles h1{font-size:23px;font-weight:750;color:#17365D;line-height:1.2}
+.brand-sub{font-size:12.5px;color:#526074;margin-top:2px}
+.brand-meta{text-align:right;font-size:12px;color:#526074;line-height:1.45}
+
+/* Cards & Panels */
+.card{background:#fff;border:1px solid #dce4ee;border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.upload-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tab-checks{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.tab-checks label{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #cbd5e1;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:500}
+
+/* Nav Tabs */
+.nav{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #dce4ee;border-radius:12px;padding:6px;margin-bottom:16px;box-shadow:0 1px 4px rgba(15,23,42,.03)}
+.nav button{border:none;border-radius:8px;padding:9px 16px;background:transparent;color:#475569;font-weight:600}
+.nav button:hover{background:#f1f5f9;color:#17365D;filter:none}
+.nav button.active{background:#17365D;color:#fff}
+
+/* Filters */
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid #dce4ee;border-radius:12px;padding:14px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(15,23,42,.03)}
+.filters .f-item{flex:1;min-width:180px;display:grid;gap:5px}
+.filters .f-lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#475569}
+
+/* KPI Cards */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi-card{background:#fff;border:1px solid #dce4ee;border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px rgba(15,23,42,.04);position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,#17365D)}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.kpi-title{font-size:15px;font-weight:750;color:#17365D}
+.kpi-badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#eef3f9;color:#17365D}
+.kpi-badge.good{background:#e6f7ee;color:#07532F}
+.kpi-badge.warn{background:#fef2f2;color:#C00000}
+.kpi-subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi-subs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi-sub{border-radius:9px;padding:9px 10px;border:1px solid #e2e8f0;background:#f8fafc}
+.kpi-sub.del{background:#eef9f1;border-color:#bce3c9}
+.kpi-sub.rec{background:#eef3f9;border-color:#c5d6eb}
+.kpi-sub.pct{background:#f8fafc;border-color:#cbd5e1}
+.kpi-sub.rej{background:#fef2f2;border-color:#fecaca}
+.kpi-sub-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#526074;margin-bottom:3px}
+.kpi-sub.del .kpi-sub-lbl{color:#07532F}
+.kpi-sub.rec .kpi-sub-lbl{color:#17365D}
+.kpi-sub.rej .kpi-sub-lbl{color:#C00000}
+.kpi-sub-val{font-size:18px;font-weight:750;color:#101827;font-variant-numeric:tabular-nums}
+.kpi-sub.del .kpi-sub-val{color:#07532F}
+.kpi-sub.rec .kpi-sub-val{color:#17365D}
+.kpi-sub.rej .kpi-sub-val{color:#C00000}
+.kpi-bar{height:5px;background:#e2e8f0;border-radius:999px;margin-top:10px;overflow:hidden}
+.kpi-bar-fill{height:100%;background:linear-gradient(90deg,#00B050,#17365D);border-radius:999px}
+
+/* Tables with crisp gridlines */
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.muted{color:#526074;font-size:13px}
+.error{color:#c00000;background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:8px;white-space:pre-wrap;margin-top:10px}
+.ok{color:#07532F;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 12px;border-radius:8px;margin-top:10px;font-size:13px}
+.heading{background:#17365D;color:#fff;padding:9px 14px;border-radius:8px;margin:0 0 8px;font-size:16px}
+.wrap{overflow:auto;border-radius:8px;border:1px solid #cbd5e1;max-width:100%;margin:10px 0 6px;background:#fff}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:7px 10px;text-align:left;border:1px solid #cbd5e1}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.summary th{color:#fff;font-weight:700;font-size:13px}
+.summary tbody tr:nth-child(even){background:#f8fafc}
+.summary tbody tr:nth-child(odd){background:#fff}
+.summary tbody tr:hover{background:#eff6ff}
+.summary tfoot td{background:#16365C;color:#fff;font-weight:700;border-color:#2c4d75}
+.summary td:first-child{font-weight:600}
+.customer tbody .d{background:#eef9f1;color:#07532F}
+.customer tbody .r{background:#eef3f9;color:#17365D}
+.customer tbody td{background:#fff;color:#101827}
+.customer tfoot td{background:#17365D;color:#fff}
+.customer th{background:#dfe6ef;color:#101827}
+
+/* Summary 2 Report Card */
+.report{background:#eef2f7;padding:14px;border-radius:12px;border:1px solid #d5dee8}
+.report-header{background:linear-gradient(135deg,#17365D,#1e487a);color:#fff;padding:16px;text-align:center;border-radius:10px}
+.report-header h2{font-size:22px;margin:0 0 4px;color:#fff}
+.report-header .start-pill{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:600;color:#fff}
+.report-header p{font-size:12px;margin:4px 0 0;opacity:.92}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.detail{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;min-width:0}
+.detail-head{display:flex;justify-content:space-between;gap:8px;background:#17365D;color:#fff;padding:8px 10px;border-radius:6px;font-weight:700;flex-wrap:wrap;margin-bottom:8px}
+.detail-head small{font-weight:400;opacity:.92}
+.detail table{white-space:normal;table-layout:fixed}
+.detail th{background:#DFE6EF;font-size:12px;color:#101827}
+.detail td{font-weight:700;padding:8px 8px;overflow-wrap:anywhere}
+.detail th:first-child{width:30%}
+.foot{text-align:center;color:#475569;font-size:12px;padding-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* Month-wise Table (Summary-matched Dispatch Green, Received Navy, Rejection Red) */
+.mw-table th,.mw-table td{padding:7px 10px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.mw-table tbody td:first-child{text-align:left;background:#fff;min-width:115px;font-weight:600}.mw-table tfoot td:first-child{text-align:left}
+.mw-table thead th{text-align:center;font-weight:700;color:#fff}
+.mw-table thead th.mw-h-month{background:#173B50;color:#fff;text-align:left;min-width:115px}
+.mw-table .mw-h-disp{background:#00B050;color:#fff}
+.mw-table .mw-h-disp-sub{background:#009944;color:#fff}
+.mw-table .mw-h-rec{background:#17365D;color:#fff}
+.mw-table .mw-h-rec-sub{background:#1f477a;color:#fff}
+.mw-table .mw-h-rej{background:#C00000;color:#fff}
+.mw-table .mw-h-rej-sub{background:#a30000;color:#fff}
+.mw-table .mw-h-rejp{background:#8C1D1D;color:#fff}
+.mw-table .mw-h-rejp-sub{background:#751717;color:#fff}
+.mw-table td.mw-disp{background:#eef9f1;color:#07532F}
+.mw-table td.mw-rec{background:#eef3f9;color:#17365D}
+.mw-table td.mw-rej{background:#fef2f2;color:#C00000}
+.mw-table td.mw-rejp{background:#fff5f5;color:#991b1b;font-weight:600}
+.mw-table tbody tr:hover td{filter:brightness(.96)}
+.mw-table tfoot td{font-weight:700;border-top:2px solid #94a3b8}
+.mw-table tfoot td:first-child{background:#16365C;color:#fff}
+.mw-table tfoot td.mw-disp{background:#00B050;color:#fff}
+.mw-table tfoot td.mw-rec{background:#17365D;color:#fff}
+.mw-table tfoot td.mw-rej{background:#C00000;color:#fff}
+.mw-table tfoot td.mw-rejp{background:#8C1D1D;color:#fff}
+
+/* Audit */
+.audit{margin:12px 0;background:#fff;border:1px solid #dce4ee;border-radius:10px;padding:10px 14px}
+.audit table{font-size:12px}
+.audit summary{cursor:pointer;font-weight:700;color:#17365D;padding:4px 0}
+.audit th{background:#17365D;color:#fff;position:sticky;top:0;z-index:1}
+.audit td.calc{background:#e7f7ed;color:#07532F;font-weight:600}
+.audit tr:nth-child(even){background:#f8fafc}
+.audit-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.audit-tools input,.audit-tools select{max-width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:7px 9px}
+.audit .wrap{max-height:440px}
+.audit-rules{background:#fff;border:1px solid #dce4ee;border-radius:10px;padding:14px;margin-bottom:14px}
+.audit-rules table{white-space:normal}
+.audit-rules th{background:#17365D;color:#fff}
+
+/* Multi-select Dropdown */
 .ms{position:relative;width:100%}
-.ms-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #cbd5e1;background:#fff;color:#101827;border-radius:7px;padding:8px 11px;cursor:pointer;text-align:left;min-height:38px}
+.ms-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #cbd5e1;background:#fff;color:#101827;border-radius:8px;padding:8px 11px;cursor:pointer;text-align:left;min-height:38px}
 .ms-btn:hover{border-color:#94a3b8;filter:none}
-.ms-btn .ms-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ms-btn .ms-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-weight:500}
 .ms-btn .ms-caret{font-size:11px;color:#526074;flex-shrink:0}
-.ms-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:210px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.14);z-index:50;padding:6px;display:none}
+.ms-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:220px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 10px 26px rgba(15,23,42,.14);z-index:60;padding:6px;display:none}
 .ms.open .ms-menu{display:block}
 .ms-search{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:13px}
 .ms-list{max-height:230px;overflow-y:auto;display:grid;gap:2px}
@@ -18,21 +166,113 @@
 .ms-opt input{margin:0;cursor:pointer;flex-shrink:0}
 .ms-opt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-input[type=checkbox]{margin-right:7px;cursor:pointer}#status{margin-top:8px}[hidden]{display:none!important}
-@media(max-width:760px){main{padding:12px}h1{font-size:21px}.pair{grid-template-columns:1fr}.report-header h2{font-size:20px}.metric{font-size:19px}.metric small{font-size:12px}.summary th,.summary td{padding:7px}.summary td:first-child,.summary th:first-child{position:sticky;left:0;white-space:normal;min-width:150px;max-width:180px;background:inherit}.summary th:first-child{background:#173B50}.summary tfoot td:first-child{background:#16365C}.customer tfoot td:first-child{background:#593684}.detail td{font-size:12px}.detail th{font-size:11px}.bar button{width:100%}.upload input{width:100%}}
-@media print{.upload,.nav,.actions,.filters,#share,.muted.control,#back,button,input{display:none!important}main{padding:0}.wrap{overflow:visible}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pair{grid-template-columns:1fr 1fr}}
-</style></head><body><main><div class="bar"><h1>Warehouse Real Time</h1><p class="muted" id="reportMeta"></p></div>
-<section id="app" hidden><nav class="nav"><button data-tab="summary" class="active">Summary</button><button data-tab="detail">Summary 2</button><button data-tab="monthly">Month wise report</button><button data-tab="audit">Data audit</button></nav>
-<section id="summary"><div class="filters"><div class="f-item"><span class="f-lbl">Year</span><div id="sy"></div></div><div class="f-item"><span class="f-lbl">Month</span><div id="sm"></div></div><div class="f-item"><span class="f-lbl">Group (Parties)</span><div id="sg"></div></div></div><div id="summaryContent"></div></section>
-<section id="detail" hidden><div class="filters"><div class="f-item"><span class="f-lbl">Group (Parties)</span><div id="dg"></div></div><div class="f-item"><span class="f-lbl">Year</span><div id="dy"></div></div><div class="f-item"><span class="f-lbl">Month</span><div id="dm"></div></div></div><div id="detailContent"></div><div class="actions"><button id="partyPng" class="primary">Download party image (PNG)</button><button id="allPng">Download selected party images (ZIP)</button><button id="partyXlsx">Download party Excel</button><button id="allXlsx">Download selected parties (Excel)</button><button id="print">Print / Save PDF</button><button id="csvDetail">Download party CSV</button></div></section>
-<section id="monthly" hidden><div class="filters"><div class="f-item"><span class="f-lbl">Year</span><div id="my"></div></div><div class="f-item"><span class="f-lbl">Group (Parties)</span><div id="mg"></div></div><div class="f-item"><span class="f-lbl">Customer</span><div id="mc"></div></div></div><div id="monthlyContent"></div></section>
-<section id="audit" hidden><div id="auditContent"></div></section></section></main>
+input[type=checkbox]{margin-right:7px;cursor:pointer}
+[hidden]{display:none!important}
+
+@media(max-width:1024px){.kpi-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  main{padding:12px}.brand-bar{padding:12px}.brand-logo{height:46px}.brand-titles h1{font-size:18px}.brand-meta{text-align:left}
+  .pair{grid-template-columns:1fr}.report-header h2{font-size:18px}
+  .summary th,.summary td{padding:6px 7px}.summary td:first-child,.summary th:first-child{position:sticky;left:0;white-space:normal;min-width:145px;max-width:175px}
+  .summary th:first-child{background:#173B50}.summary tfoot td:first-child{background:#16365C}
+  .detail td{font-size:12px}.detail th{font-size:11px}.upload input{width:100%}
+}
+@media print{
+  body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .upload,.share-box,.nav,.actions,.filters,.muted.control,#back,button,input{display:none!important}
+  main{padding:0}.wrap{overflow:visible}.pair{grid-template-columns:1fr 1fr}.kpi-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="brand-bar">
+    <div class="brand-left">
+      <img class="brand-logo" src="data:image/png;base64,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" alt="PABC Logo">
+      <div class="brand-titles">
+        <h1>PABC Warehouse Returnable Report</h1>
+        <div class="brand-sub">Pakistan Aluminium Beverage Cans Limited · Packaging Material Tracking</div>
+      </div>
+    </div>
+    <div class="brand-meta" id="reportMeta"></div>
+  </header>
+
+<section id="app" hidden>
+    <nav class="nav">
+      <button data-tab="summary" class="active">Summary</button>
+      <button data-tab="detail">Summary 2</button>
+      <button data-tab="monthly">Month wise report</button>
+      <button data-tab="audit">Data audit</button>
+    </nav>
+
+    <section id="summary">
+      <div class="filters">
+        <div class="f-item"><span class="f-lbl">Year</span><div id="sy"></div></div>
+        <div class="f-item"><span class="f-lbl">Month</span><div id="sm"></div></div>
+        <div class="f-item"><span class="f-lbl">Customers</span><div id="sg"></div></div>
+      </div>
+      <div id="summaryContent"></div>
+    </section>
+
+    <section id="detail" hidden>
+      <div class="filters">
+        <div class="f-item"><span class="f-lbl">Customer</span><div id="dg"></div></div>
+        <div class="f-item"><span class="f-lbl">Year</span><div id="dy"></div></div>
+        <div class="f-item"><span class="f-lbl">Month</span><div id="dm"></div></div>
+      </div>
+      <div id="detailContent"></div>
+      <div class="actions">
+        <button id="partyPng" class="primary">Download customer image (PNG)</button>
+        <button id="allPng">Download selected customer images (ZIP)</button>
+        <button id="partyXlsx">Download customer Excel</button>
+        <button id="allXlsx">Download selected customers (Excel)</button>
+        <button id="print">Print / Save PDF</button>
+        <button id="csvDetail">Download customer CSV</button>
+      </div>
+    </section>
+
+    <section id="monthly" hidden>
+      <div class="filters">
+        <div class="f-item"><span class="f-lbl">Customer</span><div id="mg"></div></div>
+        <div class="f-item"><span class="f-lbl">Sub-Customer</span><div id="mc"></div></div>
+        <div class="f-item"><span class="f-lbl">Year</span><div id="my"></div></div>
+      </div>
+      <div id="monthlyContent"></div>
+      <div class="actions">
+        <button id="monthlyCsv" class="primary">Download Month-wise CSV</button>
+      </div>
+    </section>
+
+    <section id="audit" hidden>
+      <div id="auditContent"></div>
+    </section>
+  </section>
+</main>
+
 <script id="embedded" type="application/json">null</script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), months=['January','February','March','April','May','June','July','August','September','October','November','December'], monthsShort=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], metrics=['D Pallets','D Top Frame','D Layer Pads','R Pallets','R Top Frame','R Layer Pads','Rejected Pallet','Rejected Top Frames','Rejected Layerpads'], allTabs=['summary','detail','monthly','audit'], zero=()=>Array(9).fill(0), add=(a,b)=>a.map((x,i)=>x+b[i]), fmt=n=>n==null||!Number.isFinite(n)?'—':n.toLocaleString('en-US',{maximumFractionDigits:0}), pct=(n,d,k=2)=>d===0?'—':(100*n/d).toFixed(k)+'%', sort=(a,b)=>a<b?-1:a>b?1:0;
-let data=null, drill=null, active='summary', rawAudit=null, allowedTabs=allTabs;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthsShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const metrics = ['D Pallets','D Top Frame','D Layer Pads','R Pallets','R Top Frame','R Layer Pads','Rejected Pallet','Rejected Top Frames','Rejected Layerpads'];
+const allTabs = ['summary','detail','monthly','audit'];
+const zero = () => Array(9).fill(0);
+const add = (a, b) => a.map((x, i) => x + b[i]);
+const fmt = n => n == null || !Number.isFinite(n) ? '—' : n.toLocaleString('en-US', {maximumFractionDigits: 0});
+const pct = (n, d, k = 2) => !d || !Number.isFinite(n / d) ? '—' : (100 * n / d).toFixed(k) + '%';
+const pctNum = (n, d) => !d || !Number.isFinite(n / d) ? 0 : Math.max(0, Math.min(100, 100 * n / d));
+const num = x => { if (x === '' || x == null || typeof x === 'boolean') return 0; const n = Number(String(x).replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
+const numOrNull = x => { if (x === '' || x == null || typeof x === 'boolean') return null; const n = Number(String(x).replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
+const cleanCode = x => { const s = String(x ?? '').trim().toUpperCase(); return s === '' ? null : s; };
+const cleanStr = x => String(x ?? '').trim();
+const sortStr = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const titleCase = s => String(s ?? '').toLowerCase().replace(/(^|[^a-z])([a-z])/g, (_, p, c) => p + c.toUpperCase());
 
+let data = null, drill = null, active = 'summary', rawAudit = null, allowedTabs = allTabs;
+
+/* Multi-select dropdown component */
 const msStore = new Map();
 document.addEventListener('click', e => {
   if (!e.target.closest('.ms')) document.querySelectorAll('.ms.open').forEach(el => el.classList.remove('open'));
@@ -52,8 +292,7 @@ function msLabel(st) {
 function msRender(id) {
   const st = msStore.get(id);
   if (!st) return;
-  const el = $(id);
-  const q = st.query.toLowerCase();
+  const el = $(id), q = st.query.toLowerCase();
   const visible = st.items.filter(([, lbl]) => !q || lbl.toLowerCase().includes(q));
   const btn = el.querySelector('.ms-text');
   if (btn) btn.textContent = msLabel(st);
@@ -67,11 +306,7 @@ function msRender(id) {
   }
   if (!visible.length) html += '<div class="muted" style="padding:6px">No matches</div>';
   list.innerHTML = html;
-  list.querySelector('[data-all]').onchange = e => {
-    st.sel = [];
-    msRender(id);
-    if (st.onChange) st.onChange();
-  };
+  list.querySelector('[data-all]').onchange = () => { st.sel = []; msRender(id); if (st.onChange) st.onChange(); };
   list.querySelectorAll('input[value]').forEach(inp => {
     inp.onchange = () => {
       const v = inp.value;
@@ -83,8 +318,7 @@ function msRender(id) {
   });
 }
 function msInit(id, items, selected, allLabel, onChange) {
-  const map = new Map(items);
-  const sel = msNormalize(selected, map);
+  const map = new Map(items), sel = msNormalize(selected, map);
   const st = {items, map, sel, allLabel, onChange, query: ''};
   msStore.set(id, st);
   const el = $(id);
@@ -95,172 +329,736 @@ function msInit(id, items, selected, allLabel, onChange) {
     e.stopPropagation();
     const wasOpen = el.classList.contains('open');
     document.querySelectorAll('.ms.open').forEach(o => o.classList.remove('open'));
-    if (!wasOpen) {
-      el.classList.add('open');
-      const s = el.querySelector('.ms-search');
-      if (s) s.focus();
-    }
+    if (!wasOpen) { el.classList.add('open'); const s = el.querySelector('.ms-search'); if (s) s.focus(); }
   };
   const s = el.querySelector('.ms-search');
   if (s) s.oninput = e => { st.query = e.target.value; msRender(id); };
   msRender(id);
 }
 function msGet(id) { return msStore.get(id)?.sel || []; }
-function msSet(id, vals) {
-  const st = msStore.get(id);
-  if (!st) return;
-  st.sel = msNormalize(vals, st.map);
-  msRender(id);
+function msSet(id, vals) { const st = msStore.get(id); if (!st) return; st.sel = msNormalize(vals, st.map); msRender(id); }
+
+/* KPI Card Builder */
+function kpiCardsHtml(totals, mode) {
+  const items = [
+    {name: 'Pallets', d: totals[0], r: totals[3], rej: totals[6], accent: '#00B050'},
+    {name: 'Top Frame', d: totals[1], r: totals[4], rej: totals[7], accent: '#17365D'},
+    {name: 'Layer Pads', d: totals[2], r: totals[5], rej: totals[8], accent: '#0B4F28'},
+  ];
+  return '<div class="kpi-grid">' + items.map(it => {
+    const recPct = pct(it.r, it.d, 2);
+    const rejPct = pct(it.rej, it.r, 2);
+    const fillW = pctNum(it.r, it.d).toFixed(1);
+    if (mode === 'summary') {
+      return '<div class="kpi-card" style="--accent:' + it.accent + '">' +
+        '<div class="kpi-head"><span class="kpi-title">' + it.name + '</span><span class="kpi-badge good">Recovery ' + recPct + '</span></div>' +
+        '<div class="kpi-subs">' +
+          '<div class="kpi-sub del"><div class="kpi-sub-lbl">Delivered</div><div class="kpi-sub-val">' + fmt(it.d) + '</div></div>' +
+          '<div class="kpi-sub rec"><div class="kpi-sub-lbl">Received</div><div class="kpi-sub-val">' + fmt(it.r) + '</div></div>' +
+          '<div class="kpi-sub pct"><div class="kpi-sub-lbl">%age</div><div class="kpi-sub-val">' + recPct + '</div></div>' +
+        '</div>' +
+        '<div class="kpi-bar"><div class="kpi-bar-fill" style="width:' + fillW + '%"></div></div>' +
+      '</div>';
+    }
+    if (mode === 'detail') {
+      return '<div class="kpi-card" style="--accent:' + it.accent + '">' +
+        '<div class="kpi-head"><span class="kpi-title">' + it.name + '</span><span class="kpi-badge warn">Rejected ' + rejPct + '</span></div>' +
+        '<div class="kpi-subs">' +
+          '<div class="kpi-sub del"><div class="kpi-sub-lbl">Delivered</div><div class="kpi-sub-val">' + fmt(it.d) + '</div></div>' +
+          '<div class="kpi-sub rec"><div class="kpi-sub-lbl">Received</div><div class="kpi-sub-val">' + fmt(it.r) + '</div></div>' +
+          '<div class="kpi-sub rej"><div class="kpi-sub-lbl">Rejected %</div><div class="kpi-sub-val">' + rejPct + '</div></div>' +
+        '</div>' +
+      '</div>';
+    }
+    return '<div class="kpi-card" style="--accent:' + it.accent + '">' +
+      '<div class="kpi-head"><span class="kpi-title">' + it.name + '</span><span class="kpi-badge good">Recovery ' + recPct + '</span></div>' +
+      '<div class="kpi-subs four">' +
+        '<div class="kpi-sub del"><div class="kpi-sub-lbl">Delivered</div><div class="kpi-sub-val">' + fmt(it.d) + '</div></div>' +
+        '<div class="kpi-sub rec"><div class="kpi-sub-lbl">Received</div><div class="kpi-sub-val">' + fmt(it.r) + '</div></div>' +
+        '<div class="kpi-sub rej"><div class="kpi-sub-lbl">Rejected</div><div class="kpi-sub-val">' + fmt(it.rej) + '</div></div>' +
+        '<div class="kpi-sub rej"><div class="kpi-sub-lbl">Rejected %</div><div class="kpi-sub-val">' + rejPct + '</div></div>' +
+      '</div>' +
+    '</div>';
+  }).join('') + '</div>';
 }
 
-function filtered(ys,ms,gs,cs){
-  const ySet=ys&&ys.length?new Set(ys):null, mSet=ms&&ms.length?new Set(ms.map(Number)):null, gSet=gs&&gs.length?new Set(gs):null, cSet=cs&&cs.length?new Set(cs):null;
-  return data.rows.filter(x=>(!ySet||ySet.has(x.m.slice(0,4)))&&(!mSet||mSet.has(Number(x.m.slice(5))))&&(!gSet||gSet.has(x.g))&&(!cSet||cSet.has(x.n)));
+/* Excel Parsing (matches engine.py exactly) */
+function parseExcelDate(val) {
+  if (val == null || val === '') return null;
+  if (val instanceof Date && !isNaN(val)) {
+    const y = val.getUTCFullYear(), m = val.getUTCMonth() + 1, d = val.getUTCDate();
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+  if (typeof val === 'number' && Number.isFinite(val)) {
+    if (window.XLSX && XLSX.SSF && XLSX.SSF.parse_date_code) {
+      const p = XLSX.SSF.parse_date_code(val);
+      if (p && p.y && p.m && p.d) return p.y + '-' + String(p.m).padStart(2, '0') + '-' + String(p.d).padStart(2, '0');
+    }
+    const utc = new Date(Math.round((val - 25569) * 86400 * 1000));
+    if (!isNaN(utc)) return utc.toISOString().slice(0, 10);
+  }
+  const s = String(val).trim();
+  if (!s) return null;
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) return iso[1] + '-' + iso[2].padStart(2, '0') + '-' + iso[3].padStart(2, '0');
+  const d = new Date(s);
+  if (!isNaN(d)) return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return null;
 }
-function sums(rows){let map=new Map(data.groups.map(([g])=>[g,zero()]));for(let x of rows)map.set(x.g,add(map.get(x.g),x.a));return map}
-function fmtSel(arr,allLbl,fn=x=>x,max=3){if(!arr||!arr.length)return allLbl;let l=arr.map(fn);return l.length<=max?l.join(', '):l.slice(0,max).join(', ')+' +'+(l.length-max)+' more'}
-function periodMeta(ys,ms){
-  let y=[...ys].sort(), m=[...ms].map(Number).sort((a,b)=>a-b);
-  if(!y.length&&!m.length)return {text:'All Years & Months',key:'All',heading:'All periods status'};
-  if(y.length&&!m.length)return {text:'All Months · '+y.join(', '),key:y.join('-')+'_All',heading:'Year-wise status'};
-  if(!y.length&&m.length)return {text:fmtSel(m,'All months',v=>m.length===1?months[v-1]:monthsShort[v-1],4)+' · All Years',key:'All_'+m.map(v=>String(v).padStart(2,'0')).join('-'),heading:'Month-wise status'};
-  if(y.length===1&&m.length===1)return {text:months[m[0]-1]+' '+y[0],key:y[0]+'-'+String(m[0]).padStart(2,'0'),heading:'Month-wise status'};
-  return {text:fmtSel(m,'All months',v=>monthsShort[v-1],4)+' · '+y.join(', '),key:y.join('-')+'_'+m.map(v=>String(v).padStart(2,'0')).join('-'),heading:'Selected period status'};
+async function sha256Hex(buffer) {
+  try {
+    if (crypto && crypto.subtle) {
+      const hash = await crypto.subtle.digest('SHA-256', buffer);
+      return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (_) {}
+  const bytes = new Uint8Array(buffer);
+  let h1 = 0xdeadbeef ^ bytes.length, h2 = 0x41c6ce57 ^ bytes.length;
+  for (let i = 0; i < bytes.length; i++) {
+    h1 = Math.imul(h1 ^ bytes[i], 2654435761);
+    h2 = Math.imul(h2 ^ bytes[i], 1597334677);
+  }
+  return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).repeat(4);
 }
-function refreshMonthlyCustomers(keepVals){
-  let gs=msGet('mg');
-  let custs=[...new Set(data.rows.filter(x=>!gs.length||gs.includes(x.g)).map(x=>x.n).filter(Boolean))].sort(sort);
-  msInit('mc',custs.map(c=>[c,c]),keepVals||[],'All customers',renderMonthly);
+function readSheet(wb, name, requiredCols, optionalCols = []) {
+  const sheetName = wb.SheetNames.find(s => s.trim().toLowerCase() === name.toLowerCase());
+  if (!sheetName) throw new Error('Missing worksheet: ' + name);
+  const ws = wb.Sheets[sheetName];
+  const raw = XLSX.utils.sheet_to_json(ws, {header: 1, defval: null, raw: true});
+  if (!raw.length) throw new Error(name + ': worksheet is empty');
+  const headers = raw[0].map(h => String(h ?? '').trim());
+  const idx = new Map();
+  headers.forEach((h, i) => { if (h && !idx.has(h)) idx.set(h, i); });
+  const missing = requiredCols.filter(c => !idx.has(c));
+  if (missing.length) throw new Error(name + ': missing columns ' + JSON.stringify(missing.sort()));
+  const keepCols = [...requiredCols, ...optionalCols.filter(c => idx.has(c))];
+  const rows = [];
+  for (let r = 1; r < raw.length; r++) {
+    const line = raw[r];
+    if (!line) continue;
+    const obj = {};
+    let anyVal = false;
+    for (const c of keepCols) {
+      const v = line[idx.get(c)] ?? null;
+      if (v !== null && v !== '') anyVal = true;
+      obj[c] = v;
+    }
+    if (anyVal) rows.push(obj);
+  }
+  return rows;
 }
-function init(){
-  let years=[...new Set(data.rows.map(x=>x.m.slice(0,4)))].sort().reverse(), ys=years.map(x=>[x,x]), ms=months.map((x,i)=>[String(i+1),x]), gs=data.groups.map(([g])=>[g,g]);
-  msInit('sy',ys,[],'All years',render);
-  msInit('sm',ms,[],'All months',render);
-  msInit('sg',gs,[],'All groups',()=>{if(drill&&msGet('sg').length&&!msGet('sg').includes(drill))drill=null;render()});
-  msInit('dg',gs,[],'All groups',renderDetail);
-  msInit('dy',ys,[],'All years',renderDetail);
-  msInit('dm',ms,[],'All months',renderDetail);
-  msInit('my',ys,[],'All years',renderMonthly);
-  msInit('mg',gs,[],'All groups',()=>{refreshMonthlyCustomers(msGet('mc'));renderMonthly()});
+function buildLookup(helperRows, keyCol) {
+  const map = new Map(), conflicts = [];
+  for (const row of helperRows) {
+    const k = row[keyCol];
+    if (!k) continue;
+    const val = {Group: row.Group, 'Starting Date': row['Starting Date']};
+    if (map.has(k)) {
+      const prev = map.get(k);
+      if (prev.Group !== val.Group || prev['Starting Date'] !== val['Starting Date']) conflicts.push(k);
+    } else map.set(k, val);
+  }
+  if (conflicts.length) throw new Error('Conflicting group or starting date for ' + keyCol + ': ' + JSON.stringify([...new Set(conflicts)]));
+  return map;
+}
+function processWorkbook(wb, filenameStr, checksum) {
+  const hRaw = readSheet(wb, 'Helper Table', ['Customer Code','Vendor Code','Group','Starting Date'], ['Customer Name']);
+  const h = [];
+  for (const row of hRaw) {
+    const start = parseExcelDate(row['Starting Date']), grp = cleanStr(row.Group);
+    if (!grp || !start) continue;
+    h.push({
+      'Customer Code': cleanCode(row['Customer Code']),
+      'Vendor Code': cleanCode(row['Vendor Code']),
+      'Group': grp, 'Starting Date': start,
+      ...(row['Customer Name'] !== undefined ? {'Customer Name': cleanStr(row['Customer Name'])} : {})
+    });
+  }
+  const custLookup = buildLookup(h, 'Customer Code'), vendLookup = buildLookup(h, 'Vendor Code');
+  const cokeDn = readSheet(wb, 'Coke DN', ['SAP DEL.','Disp. Date']).map(r => ({...r, 'Disp. Date': parseExcelDate(r['Disp. Date']), 'Source sheet': 'Coke DN'}));
+  const mblDn = readSheet(wb, 'MBL DN', ['SAP DEL.','Disp. Date']).map(r => ({...r, 'Disp. Date': parseExcelDate(r['Disp. Date']), 'Source sheet': 'MBL DN'}));
+  const dnAll = [...cokeDn, ...mblDn], dnIds = new Set();
+  for (const r of dnAll) { const id = numOrNull(r['SAP DEL.']); if (id !== null) dnIds.add(id); }
+
+  const allowedGroups = new Set(['Can 250ml', 'Can 250ml DTRE', 'Can 300ml DTRE']);
+  const restrictedCards = new Set(['C-000070', 'C-000159', 'C-000186', 'C-000003']);
+  const pDiv = {'17 Layers': 9775, '18 Layers': 10350, '20 Layers': 11500};
+  const lpDiv = {'17 Layers': 543, '18 Layers': 544.5, '20 Layers': 547.61};
+
+  const dRaw = readSheet(wb, 'Dispatch', ['Dispatch Date','Delivery No','CardCode','CardName','Item Group','ItemCode','Item Description','Net Dispatch Qty']);
+  const dRows = [];
+  for (const row of dRaw) {
+    const dt = parseExcelDate(row['Dispatch Date']), ig = cleanStr(row['Item Group']);
+    if (!dt || dt <= '2023-12-31' || !allowedGroups.has(ig)) continue;
+    const cc = cleanCode(row.CardCode), match = cc ? custLookup.get(cc) : null;
+    if (!match || dt < match['Starting Date']) continue;
+    const delNo = numOrNull(row['Delivery No']);
+    if (restrictedCards.has(cc) && (delNo === null || !dnIds.has(delNo))) continue;
+    const desc = String(row['Item Description'] ?? '').toLowerCase();
+    const cat = desc.includes('17 lay') ? '17 Layers' : desc.includes('18 lay') ? '18 Layers' : desc.includes('20 lay') ? '20 Layers' : '17 Layers';
+    const q = num(row['Net Dispatch Qty']), dPal = q / pDiv[cat], dLp = match.Group === 'Mehran Bottlers (Pvt) Ltd.' ? 0 : (q / lpDiv[cat]);
+    dRows.push({
+      'Dispatch Date': dt, 'Delivery No': row['Delivery No'], 'CardCode': cc, 'CardName': cleanStr(row.CardName),
+      'Item Group': ig, 'ItemCode': row.ItemCode, 'Item Description': desc, 'Net Dispatch Qty': q,
+      'Customer Code': cc, 'Group': match.Group, 'Starting Date': match['Starting Date'],
+      'Catgeory': cat, 'D Pallets': dPal, 'D Top Frame': dPal, 'D Layer Pads': dLp, 'Date': dt,
+      'Pallet / Top Frame divisor': pDiv[cat], 'Layer Pad divisor': lpDiv[cat],
+      'Layer Pad rule': match.Group === 'Mehran Bottlers (Pvt) Ltd.' ? 'Mehran exclusion (zero)' : 'Net Dispatch Qty / divisor',
+      'Delivery reference rule': restrictedCards.has(cc) ? 'Delivery No matched' : 'Not required'
+    });
+  }
+
+  const excludedRecDesc = new Set(['Ends Wooden Pallets', 'Ends Wooden Pallets Reuseable', 'Ends Wooden/Plastic Pallets Reuseable']);
+  const rRaw = readSheet(wb, 'Recieved', ['GRPO#','Posting Date','Vendor Code','Vendor Name','Item Code','Item Description','GRPO Qty','GRQty']);
+  const rRows = [];
+  for (const row of rRaw) {
+    const dt = parseExcelDate(row['Posting Date']), vc = cleanCode(row['Vendor Code']), match = vc ? vendLookup.get(vc) : null;
+    if (!dt || !match || dt < match['Starting Date']) continue;
+    const desc = titleCase(row['Item Description'] ?? '');
+    if (excludedRecDesc.has(desc)) continue;
+    const netQty = num(row['GRPO Qty']) - num(row['GRQty']);
+    const categ = desc.includes('Pallet') ? 'Pallets' : desc.includes('Top Frame') ? 'Top Frame' : 'Layer Pads';
+    rRows.push({
+      'GRPO#': row['GRPO#'], 'Posting Date': dt, 'Vendor Code': vc, 'Vendor Name': cleanStr(row['Vendor Name']),
+      'Item Code': row['Item Code'], 'Item Description': desc, 'GRPO Qty': num(row['GRPO Qty']), 'GRQty': num(row['GRQty']),
+      'Group': match.Group, 'Starting Date': match['Starting Date'], 'Net Quantity': netQty, 'Categ': categ,
+      'R Pallet': categ === 'Pallets' ? netQty : 0, 'R Top Frame': categ === 'Top Frame' ? netQty : 0, 'R Layer_Pad': categ === 'Layer Pads' ? netQty : 0,
+      'Date': dt
+    });
+  }
+
+  const wRaw = readSheet(wb, 'Recieving Data', ['Customer SAP ID','Customer','Reecieving Date','Rejected Pallets','Rejected Top Frame','RejectedLayerpads']);
+  const wRows = [];
+  for (const row of wRaw) {
+    const dt = parseExcelDate(row['Reecieving Date']), cid = cleanCode(row['Customer SAP ID']), match = cid ? custLookup.get(cid) : null;
+    if (!dt || !match) continue;
+    wRows.push({
+      'Customer SAP ID': cid, 'Customer': cleanStr(row.Customer), 'Reecieving Date': dt,
+      'Rejected Pallets': num(row['Rejected Pallets']), 'Rejected Top Frame': num(row['Rejected Top Frame']), 'RejectedLayerpads': num(row['RejectedLayerpads']),
+      'Customer Code': cid, 'Group': match.Group, 'Starting Date': match['Starting Date'],
+      'Rejected Pallet': num(row['Rejected Pallets']), 'Rejected Top Frames': num(row['Rejected Top Frame']), 'Rejected Layerpads': num(row['RejectedLayerpads']),
+      'Date': dt, 'Cutoff rule': 'Starting date not applied'
+    });
+  }
+
+  const vendCustSets = new Map();
+  for (const row of h) {
+    if (!row['Vendor Code'] || !row['Customer Code']) continue;
+    if (!vendCustSets.has(row['Vendor Code'])) vendCustSets.set(row['Vendor Code'], new Set());
+    vendCustSets.get(row['Vendor Code']).add(row['Customer Code']);
+  }
+  const uniqueVendorCust = new Map();
+  for (const [vc, set] of vendCustSets.entries()) { if (set.size === 1) uniqueVendorCust.set(vc, [...set][0]); }
+
+  const names = new Map();
+  for (const row of h) { if (row['Customer Code'] && row['Customer Name'] && !names.has(row['Customer Code'])) names.set(row['Customer Code'], row['Customer Name']); }
+  for (const row of dRows) { if (row['Customer Code'] && row.CardName && !names.has(row['Customer Code'])) names.set(row['Customer Code'], row.CardName); }
+  for (const row of wRows) { if (row['Customer Code'] && row.Customer && !names.has(row['Customer Code'])) names.set(row['Customer Code'], row.Customer); }
+
+  const fact = [];
+  for (const row of dRows) {
+    const acc = row['Customer Code'];
+    fact.push({Group: row.Group, Date: row.Date, Account: acc, 'Account Type': 'Customer', 'Customer Name': names.get(acc) || acc, a: [row['D Pallets'], row['D Top Frame'], row['D Layer Pads'], 0, 0, 0, 0, 0, 0]});
+  }
+  for (const row of rRows) {
+    const mapped = uniqueVendorCust.get(row['Vendor Code']), acc = mapped || row['Vendor Code'], accType = mapped ? 'Customer' : 'Group-level receipts';
+    fact.push({Group: row.Group, Date: row.Date, Account: acc, 'Account Type': accType, 'Customer Name': accType === 'Group-level receipts' ? 'Group-level receipts' : (names.get(acc) || acc), a: [0, 0, 0, row['R Pallet'], row['R Top Frame'], row['R Layer_Pad'], 0, 0, 0]});
+  }
+  for (const row of wRows) {
+    const acc = row['Customer Code'];
+    fact.push({Group: row.Group, Date: row.Date, Account: acc, 'Account Type': 'Customer', 'Customer Name': names.get(acc) || acc, a: [0, 0, 0, 0, 0, 0, row['Rejected Pallet'], row['Rejected Top Frames'], row['Rejected Layerpads']]});
+  }
+  if (!fact.length) throw new Error('No matching transactions found. Check codes, dates and delivery numbers.');
+
+  const aggMap = new Map();
+  for (const f of fact) {
+    const m = f.Date.slice(0, 7), key = JSON.stringify([f.Group, m, f.Account, f['Account Type'], f['Customer Name']]);
+    let entry = aggMap.get(key);
+    const seen = f.a.slice(0, 6).some(v => v !== 0);
+    if (!entry) { entry = {g: f.Group, m, c: f.Account, t: f['Account Type'], n: f['Customer Name'], a: zero(), seen: false}; aggMap.set(key, entry); }
+    entry.a = add(entry.a, f.a);
+    if (seen) entry.seen = true;
+  }
+
+  const groupStart = new Map();
+  for (const row of h) { if (!groupStart.has(row.Group) || row['Starting Date'] < groupStart.get(row.Group)) groupStart.set(row.Group, row['Starting Date']); }
+  const groups = [...groupStart.entries()].sort((a, b) => sortStr(a[0], b[0]));
+
+  const combinedAudit = fact.map(f => ({
+    'Group': f.Group, 'Date': f.Date, 'Account': f.Account, 'Account Type': f['Account Type'], 'Customer Name': f['Customer Name'],
+    'D Pallets': f.a[0], 'D Top Frame': f.a[1], 'D Layer Pads': f.a[2],
+    'R Pallets': f.a[3], 'R Top Frame': f.a[4], 'R Layer Pads': f.a[5],
+    'Rejected Pallet': f.a[6], 'Rejected Top Frame': f.a[7], 'Rejected Layerpads': f.a[8]
+  }));
+
+  const now = new Date(), stamp = now.toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const generated = now.toLocaleString('en-GB', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true});
+
+  return {
+    groups, rows: [...aggMap.values()],
+    counts: {'Dispatch': dRows.length, 'Received': rRows.length, 'Warehouse receiving': wRows.length},
+    audit: {'Dispatch': dRows, 'Received': rRows, 'Warehouse receiving': wRows, 'Helper Table': h, 'Coke / MBL delivery reference': dnAll, 'Combined fact table': combinedAudit},
+    tabs: allTabs,
+    meta: {id: 'PABC-' + stamp + '-' + checksum.slice(0, 8), generated, source: filenameStr, sha256: checksum, audit_included: true}
+  };
+}
+
+function filtered(ys, ms, gs, cs) {
+  const ySet = ys && ys.length ? new Set(ys) : null;
+  const mSet = ms && ms.length ? new Set(ms.map(Number)) : null;
+  const gSet = gs && gs.length ? new Set(gs) : null;
+  const cSet = cs && cs.length ? new Set(cs) : null;
+  return data.rows.filter(x => (!ySet || ySet.has(x.m.slice(0, 4))) && (!mSet || mSet.has(Number(x.m.slice(5)))) && (!gSet || gSet.has(x.g)) && (!cSet || cSet.has(x.n)));
+}
+function sums(rows) {
+  let map = new Map(data.groups.map(([g]) => [g, zero()]));
+  for (let x of rows) map.set(x.g, add(map.get(x.g), x.a));
+  return map;
+}
+function fmtSel(arr, allLbl, fn = x => x, max = 3) {
+  if (!arr || !arr.length) return allLbl;
+  let l = arr.map(fn);
+  return l.length <= max ? l.join(', ') : l.slice(0, max).join(', ') + ' +' + (l.length - max) + ' more';
+}
+function periodMeta(ys, ms) {
+  let y = [...ys].sort(), m = [...ms].map(Number).sort((a, b) => a - b);
+  if (!y.length && !m.length) return {text: 'All Years & Months', key: 'All', heading: 'All periods status'};
+  if (y.length && !m.length) return {text: 'All Months · ' + y.join(', '), key: y.join('-') + '_All', heading: 'Year-wise status'};
+  if (!y.length && m.length) return {text: fmtSel(m, 'All months', v => m.length === 1 ? months[v - 1] : monthsShort[v - 1], 4) + ' · All Years', key: 'All_' + m.map(v => String(v).padStart(2, '0')).join('-'), heading: 'Month-wise status'};
+  if (y.length === 1 && m.length === 1) return {text: months[m[0] - 1] + ' ' + y[0], key: y[0] + '-' + String(m[0]).padStart(2, '0'), heading: 'Month-wise status'};
+  return {text: fmtSel(m, 'All months', v => monthsShort[v - 1], 4) + ' · ' + y.join(', '), key: y.join('-') + '_' + m.map(v => String(v).padStart(2, '0')).join('-'), heading: 'Selected period status'};
+}
+function refreshMonthlyCustomers(keepVals) {
+  let gs = msGet('mg');
+  let custs = [...new Set(data.rows.filter(x => !gs.length || gs.includes(x.g)).map(x => x.n).filter(Boolean))].sort(sortStr);
+  msInit('mc', custs.map(c => [c, c]), keepVals || [], 'All Sub-Customers', renderMonthly);
+}
+function init() {
+  let years = [...new Set(data.rows.map(x => x.m.slice(0, 4)))].sort().reverse();
+  let ys = years.map(x => [x, x]), ms = months.map((x, i) => [String(i + 1), x]), gs = data.groups.map(([g]) => [g, g]);
+  msInit('sy', ys, [], 'All years', render);
+  msInit('sm', ms, [], 'All months', render);
+  msInit('sg', gs, [], 'All Customers', () => { if (drill && msGet('sg').length && !msGet('sg').includes(drill)) drill = null; render(); });
+  msInit('dg', gs, [], 'All Customers', renderDetail);
+  msInit('dy', ys, [], 'All years', renderDetail);
+  msInit('dm', ms, [], 'All months', renderDetail);
+  msInit('mg', gs, [], 'All Customers', () => { refreshMonthlyCustomers(msGet('mc')); renderMonthly(); });
   refreshMonthlyCustomers([]);
-  allowedTabs=Array.isArray(data.tabs)&&data.tabs.length?data.tabs.filter(t=>allTabs.includes(t)):allTabs;
-  if(!allowedTabs.length)allowedTabs=allTabs;
-  document.querySelectorAll('[data-tab]').forEach(b=>{b.hidden=!allowedTabs.includes(b.dataset.tab)});
-  $('app').hidden=false;
-  render();renderDetail();renderMonthly();renderAudit();
+  msInit('my', ys, [], 'All years', renderMonthly);
+  allowedTabs = Array.isArray(data.tabs) && data.tabs.length ? data.tabs.filter(t => allTabs.includes(t)) : allTabs;
+  if (!allowedTabs.length) allowedTabs = allTabs;
+  document.querySelectorAll('[data-tab]').forEach(b => { b.hidden = !allowedTabs.includes(b.dataset.tab); });
+  drill = null;
+  $('app').hidden = false;
+  render(); renderDetail(); renderMonthly(); renderAudit();
+  tab(allowedTabs[0]);
 }
-function dateLabel(d){return d?d.slice(8)+'-'+months[Number(d.slice(5,7))-1].slice(0,3)+'-'+d.slice(0,4):''}
-function render(){
-  let ys=msGet('sy'), ms=msGet('sm'), gs=msGet('sg'), rows=filtered(ys,ms,gs), map=sums(rows);
-  let activeGroups=gs.length?data.groups.filter(([g])=>gs.includes(g)):data.groups;
-  let total=activeGroups.reduce((acc,[g])=>add(acc,map.get(g)||zero()),zero());
-  let period=[fmtSel([...ms].map(Number).sort((a,b)=>a-b),'All months',v=>months[v-1]), fmtSel([...ys].sort(),'All years'), fmtSel(gs,'All groups',x=>x,2)].join(' · '), html='';
-  let headers=drill?['Customer Name','SAP Code',...metrics.slice(0,6)]:['Group','Starting Date',...metrics.slice(0,6)], colors=['#173B50','#843B3B','#00B050','#00B050','#00B050','#17365D','#17365D','#17365D'];
-  if(drill){html='<div class="bar"><h2>Customer breakdown · '+esc(drill)+'</h2><button id="back">← Back to groups</button></div><p class="muted">'+esc(period)+'</p><p>🟨 Dispatch &nbsp; 🟪 Received</p>'}else html='<h2 class="heading">Group-wise summary</h2><p class="muted">'+esc(period)+'</p><p>🟩 Dispatch &nbsp; 🟦 Received</p><p class="muted control">Select a group using the checkbox beside its name to see its customers. On mobile, swipe the table horizontally.</p>';
-  let body=[],foot=total;
-  if(drill){let by=new Map();for(let x of rows.filter(x=>x.g===drill&&x.seen)){let k=JSON.stringify([x.n,x.t,x.c]);let old=by.get(k)||{n:x.n,c:x.c,t:x.t,a:zero()};old.a=add(old.a,x.a);by.set(k,old)}body=[...by.values()].sort((a,b)=>sort(a.n,b.n)||sort(a.t,b.t)||sort(a.c,b.c)).map(x=>[x.n,x.c,x.a]);foot=body.reduce((a,x)=>add(a,x[2]),zero());html+='<p class="muted">'+(body.length?'Scroll the table to see more customers.':'No dispatch or receiving quantities for the selected period.')+(body.some(x=>x[0]==='Group-level receipts')?' Group-level receipts use a shared vendor code.':'')+'</p>'}else body=activeGroups.map(([g,dt])=>[g,dateLabel(dt),map.get(g)||zero()]);
-  const row=(x,i,isTotal=false)=>'<tr><td>'+(!drill&&!isTotal?'<input type="checkbox" data-row="'+i+'" aria-label="View customers">':'')+esc(x[0])+'</td><td>'+esc(x[1])+'</td>'+x[2].slice(0,6).map((v,j)=>'<td class="num '+(j<3?'d':'r')+'">'+fmt(v)+'</td>').join('')+'</tr>';
-  html+='<div class="wrap"><table class="summary '+(drill?'customer':'')+'"><thead><tr>'+headers.map((h,i)=>'<th style="background:'+(drill?'#DFE6EF':colors[i])+';'+(drill?'color:#101827':'')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map((x,i)=>row(x,i)).join('')+'</tbody><tfoot>'+row(['Grand Total','',foot],0,true)+'</tfoot></table></div><p>Overall Percentage (Received / Dispatch)</p><div class="metrics">'+['Pallets','Top Frame','Layerpads'].map((x,i)=>'<div class="metric"><small>'+x+'</small>'+pct(total[i+3],total[i])+'</div>').join('')+'</div>';
-  $('summaryContent').innerHTML=html;$('back')?.addEventListener('click',()=>{drill=null;render()});$('summaryContent').querySelectorAll('input[data-row]').forEach(x=>x.addEventListener('change',()=>{drill=body[Number(x.dataset.row)][0];render()}));
-}
-function detailRows(a){let d=a.slice(0,3),r=a.slice(3,6),rej=a.slice(6,9),diff=d.map((v,i)=>v-r[i]);return [['Dispatch',d],['Received',r],['Diff',diff],['Total%',diff.map((v,i)=>d[i]===0?null:v/d[i])],['Rejected',rej],['Rejected %',rej.map((v,i)=>r[i]===0?null:v/r[i])]]}
-const labelColors={'Dispatch':'#07532F','Received':'#17365D','Diff':'#8C2020','Total%':'#263244','Rejected':'#C00000','Rejected %':'#C00000'};
-function value(label,v){return v==null?'—':label==='Total%'?(v*100).toFixed(0)+'%':label==='Rejected %'?(v*100).toFixed(2)+'%':fmt(v)}
-function panel(title,sub,a,accent){return '<div class="detail"><div class="detail-head" style="background:'+accent+'">'+title+'<small>'+esc(sub)+'</small></div><table><thead><tr><th>Description</th><th class="num">Pallets</th><th class="num">Top Frame</th><th class="num">Layerpads</th></tr></thead><tbody>'+detailRows(a).map(([l,vs])=>'<tr><td style="color:'+labelColors[l]+'">'+l+'</td>'+vs.map(v=>'<td class="num" style="color:'+(l.startsWith('Rejected')||(l==='Diff'&&v<0)?'#C00000':'#101827')+'">'+value(l,v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-function detailData(){
-  let gs=msGet('dg'), ys=msGet('dy'), ms=msGet('dm'), pm=periodMeta(ys,ms);
-  let activeGroups=gs.length?gs:data.groups.map(([g])=>g);
-  let label=activeGroups.length===1?activeGroups[0]:(!gs.length?'All Groups':fmtSel(activeGroups,'All Groups',x=>x,2));
-  let ovMap=sums(data.rows), moMap=sums(filtered(ys,ms));
-  let a=activeGroups.reduce((acc,g)=>add(acc,ovMap.get(g)||zero()),zero());
-  let b=activeGroups.reduce((acc,g)=>add(acc,moMap.get(g)||zero()),zero());
-  return {g:label,activeGroups,ys,ms,a,b,ovMap,moMap,period:pm.text,key:pm.key,heading:pm.heading};
-}
-function renderDetail(){let {g,a,b,period,heading}=detailData();$('detailContent').innerHTML='<div class="report"><div class="report-header"><h2>'+esc(g)+'</h2><p>PACKAGING MATERIAL STATUS &nbsp; | &nbsp; '+esc(period.toUpperCase())+'</p></div><div class="pair">'+panel('Overall status','All available dates',a,'#17365D')+panel(heading,period,b,'#00B050')+'</div><div class="foot">Warehouse Real Time &nbsp; | &nbsp; Quantities in units</div></div>'}
-function renderMonthly(){
-  let ys=msGet('my'), gs=msGet('mg'), cs=msGet('mc');
-  let rows=filtered(ys,[],gs,cs), buckets=Array.from({length:12},()=>zero());
-  for(let x of rows){let idx=Number(x.m.slice(5))-1; if(idx>=0&&idx<12)buckets[idx]=add(buckets[idx],x.a)}
-  const order=[0,2,1,3,5,4,6,8,7];
-  let totals=buckets.reduce(add,zero());
-  let body=months.map((name,i)=>{
-    let v=order.map(k=>fmt(buckets[i][k]));
-    return '<tr><td>'+name+'</td><td class="mw-disp">'+v[0]+'</td><td class="mw-disp">'+v[1]+'</td><td class="mw-disp">'+v[2]+'</td><td class="mw-ret">'+v[3]+'</td><td class="mw-ret">'+v[4]+'</td><td class="mw-ret">'+v[5]+'</td><td class="mw-rej">'+v[6]+'</td><td class="mw-rej">'+v[7]+'</td><td class="mw-rej">'+v[8]+'</td></tr>';
-  }).join('');
-  let tv=order.map(k=>fmt(totals[k]));
-  let caption=[fmtSel([...ys].sort(),'All years'), fmtSel(gs,'All groups',x=>x,2), fmtSel(cs,'All customers',x=>x,2)].join(' · ');
-  $('monthlyContent').innerHTML='<p class="muted">'+esc(caption)+'</p><div class="wrap"><table class="mw-table"><thead><tr><th></th><th colspan="3" class="mw-disp">Dispatches</th><th colspan="3" class="mw-ret">Returned</th><th colspan="3" class="mw-rej">Rejections</th></tr><tr><th>Months</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-disp">Top Frames</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-ret">Top Frames</th><th class="mw-pal">Pallets</th><th class="mw-lp">Layer pads</th><th class="mw-top-rej">Top Frames</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td>Totals</td><td class="mw-pal">'+tv[0]+'</td><td class="mw-lp">'+tv[1]+'</td><td class="mw-top-disp">'+tv[2]+'</td><td class="mw-pal">'+tv[3]+'</td><td class="mw-lp">'+tv[4]+'</td><td class="mw-top-ret">'+tv[5]+'</td><td class="mw-pal">'+tv[6]+'</td><td class="mw-lp">'+tv[7]+'</td><td class="mw-top-rej">'+tv[8]+'</td></tr></tfoot></table></div>';
-}
-function renderAudit(){
-let html='<h2 class="heading">Data audit — calculation working</h2><p><strong>Source workbook SHA-256:</strong> <span style="overflow-wrap:anywhere">'+esc(data.meta.sha256)+'</span></p><p>Included rows: '+Object.entries(data.counts).map(([k,v])=>esc(k)+' '+fmt(v)).join(' | ')+'</p><div class="audit-rules"><h2>Dispatch layer conversion rules</h2><div class="wrap"><table><thead><tr><th>Category</th><th>Pallet / Top Frame divisor</th><th>Layer Pad divisor</th></tr></thead><tbody><tr><td>17 Layers (default)</td><td>9,775</td><td>543</td></tr><tr><td>18 Layers</td><td>10,350</td><td>544.5</td></tr><tr><td>20 Layers</td><td>11,500</td><td>547.61</td></tr></tbody></table></div><p><strong>Dispatch:</strong> Net Dispatch Qty ÷ respective divisor. D Top Frame = D Pallets. Mehran Bottlers (Pvt) Ltd. layer pads = 0. Classification comes from Item Description (17 lay, 18 lay, 20 lay; otherwise 17 Layers).</p><p><strong>Dispatch filters:</strong> after 31-Dec-2023, allowed can Item Groups, customer master match, Starting Date cutoff, and Coke / MBL delivery reference match for designated customer codes.</p><p><strong>Received:</strong> GRPO Qty − GRQty; classify by Item Description into Pallets, Top Frame or Layer Pads. Ends wooden pallet descriptions are excluded. Vendor codes with a shared customer mapping are retained as group-level receipts.</p><p><strong>Warehouse receiving:</strong> matched customer code; rejected quantities taken directly from receiving data. Starting Date cutoff is not applied to this table.</p></div>';
-if(!rawAudit){$('auditContent').innerHTML=html+'<p class="muted">Detailed working was not included in this shared report. Request an audit-enabled report from the administrator.</p>';return}
-const descriptions={'Dispatch':'Filtered dispatch with layer classification, conversion divisors, delivery references and calculated pallets, top frames and layer pads.','Received':'Filtered GRPO records, net quantity, material classification, party/account attribution and calculated received quantities.','Warehouse receiving':'Matched warehouse receiving and rejected quantities.','Helper Table':'Customer/vendor/group master and starting dates.','Coke / MBL delivery reference':'Approved SAP delivery numbers used for dispatch filtering.','Combined fact table':'Final transaction-level table used by Summary and Summary 2.'};
-let tables=Object.entries(rawAudit);
-for(let [i,[name,rows]] of tables.entries()){html+='<details class="audit" '+(i===0?'open':'')+'><summary>'+esc(name)+' ('+fmt(rows.length)+' rows)</summary><p class="muted">'+esc(descriptions[name]||'')+'</p><div id="auditTable'+i+'"></div></details>'}
-$('auditContent').innerHTML=html;
-for(let [i,[name,rows]] of tables.entries()){
-let root=$('auditTable'+i),keys=[...new Set(rows.flatMap(Object.keys))],p=0,size=100,query='',category='All',group='All';
-let catKey=name==='Dispatch'?'Catgeory':name==='Received'?'Categ':null,catOptions=catKey?[...new Set(rows.map(r=>r[catKey]))]:[],groupOptions=keys.includes('Group')?[...new Set(rows.map(r=>r.Group))].filter(Boolean).sort():[];
-root.innerHTML='<div class="audit-tools"><input type="search" placeholder="Search all columns" aria-label="Search '+esc(name)+'">'+(catKey?'<select data-cat aria-label="Material category"><option>All</option>'+catOptions.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>':'')+(groupOptions.length?'<select data-group aria-label="Group"><option>All</option>'+groupOptions.map(v=>'<option>'+esc(v)+'</option>').join('')+'</select>':'')+'<select data-size aria-label="Rows per page"><option>50</option><option selected>100</option><option>250</option><option>500</option></select><button data-csv>Download all rows CSV</button><button data-filter-csv>Download filtered rows CSV</button></div><div class="wrap" data-grid></div><div class="audit-tools"><button data-prev>← Previous</button><span data-page></span><button data-next>Next →</button></div>';
-let get=()=>rows.filter(r=>(category==='All'||r[catKey]===category)&&(group==='All'||r.Group===group)&&(!query||Object.values(r).some(v=>String(v??'').toLowerCase().includes(query))));
-const computed=new Set([...metrics,'Catgeory','Categ','Category rule','Pallet / Top Frame divisor','Layer Pad divisor','Layer Pad rule','Delivery reference rule','Net Quantity','R Pallet','R Layer_Pad','Account Type','Cutoff rule']);
-function draw(){let list=get(),pages=Math.max(1,Math.ceil(list.length/size));p=Math.min(p,pages-1);root.querySelector('[data-grid]').innerHTML='<table><thead><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+list.slice(p*size,(p+1)*size).map(r=>'<tr>'+keys.map(k=>'<td class="'+(computed.has(k)?'calc':'')+'">'+esc(typeof r[k]==='number'&&computed.has(k)?r[k].toLocaleString('en-US',{maximumFractionDigits:6}):r[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';root.querySelector('[data-page]').textContent=list.length?'Rows '+fmt(p*size+1)+'–'+fmt(Math.min((p+1)*size,list.length))+' of '+fmt(list.length)+' • Page '+(p+1)+' / '+pages:'No matching rows';root.querySelector('[data-prev]').disabled=p===0;root.querySelector('[data-next]').disabled=p>=pages-1}
-root.querySelector('input').oninput=e=>{query=e.target.value.toLowerCase();p=0;draw()};if(catKey)root.querySelector('[data-cat]').onchange=e=>{category=e.target.value;p=0;draw()};if(groupOptions.length)root.querySelector('[data-group]').onchange=e=>{group=e.target.value;p=0;draw()};root.querySelector('[data-size]').onchange=e=>{size=Number(e.target.value);p=0;draw()};root.querySelector('[data-prev]').onclick=()=>{p--;draw()};root.querySelector('[data-next]').onclick=()=>{p++;draw()};root.querySelector('[data-csv]').onclick=()=>csv(name,[keys,...rows.map(r=>keys.map(k=>r[k]))]);root.querySelector('[data-filter-csv]').onclick=()=>csv(name+'_filtered',[keys,...get().map(r=>keys.map(k=>r[k]))]);draw()
-}
-}
-function download(name,content,type){let url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-function csv(name,rows){download(name+'.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
-function tab(t){if(!allowedTabs.includes(t))t=allowedTabs[0];active=t;for(let n of allTabs){$(n).hidden=n!==t;document.querySelector('[data-tab="'+n+'"]').classList.toggle('active',n===t)}}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-$('print').onclick=()=>window.print();
-$('csvDetail').onclick=()=>{let {g,a,b,period,heading}=detailData();csv(g+'_'+period,[['Description','Pallets','Top Frame','Layerpads'],['Overall status'],...detailRows(a).map(([l,v])=>[l,...v.map(n=>value(l,n))]),[heading,period],...detailRows(b).map(([l,v])=>[l,...v.map(n=>value(l,n))])])};
-const utf8=s=>new TextEncoder().encode(s), xmlEsc=x=>esc(x).replace(/&#39;/g,'&apos;'), filename=s=>String(s).replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'')||'Party';
-const crcTable=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=(i&1)?(0xedb88320^(i>>>1)):(i>>>1);return i>>>0});
-function crc32(b){let c=0xffffffff;for(let x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0}
-function zipStore(entries){let parts=[],central=[],offset=0,cs=0;for(let [name,content] of entries){let n=utf8(name),b=typeof content==='string'?utf8(content):content,crc=crc32(b),l=new Uint8Array(30+n.length),v=new DataView(l.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,crc,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);l.set(n,30);parts.push(l,b);let c=new Uint8Array(46+n.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint32(16,crc,true);w.setUint32(20,b.length,true);w.setUint32(24,b.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);c.set(n,46);central.push(c);offset+=l.length+b.length;cs+=c.length}let end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,cs,true);v.setUint32(16,offset,true);let out=new Uint8Array(offset+cs+22),pos=0;for(let b of [...parts,...central,end]){out.set(b,pos);pos+=b.length}return out}
-const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PKG='http://schemas.openxmlformats.org/package/2006/relationships',decl='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-function excelStyles(){let fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];let font=(color,size,bold)=>{fonts.push('<font>'+(bold?'<b/>':'')+'<sz val="'+size+'"/><color rgb="FF'+color+'"/><name val="Calibri"/></font>');return fonts.length-1};font('101827',11,false);let fill=c=>{fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>');return fills.length-1};let style=(color,size,bold,bg,align,border,fmt=0)=>{let f=font(color,size,bold),fi=bg?fill(bg):0;xfs.push('<xf numFmtId="'+fmt+'" fontId="'+f+'" fillId="'+fi+'" borderId="'+(border?1:0)+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyNumberFormat="1"><alignment horizontal="'+align+'" vertical="center"/></xf>');return xfs.length-1};
-let ids={title:style('FFFFFF',16,true,'17365D','center',false),overall:style('FFFFFF',11,true,'17365D','center',false),monthly:style('FFFFFF',11,true,'00B050','center',false),head:style('101827',11,true,'DFE6EF','center',true),labels:[],values:[]};for(let l of Object.keys(labelColors)){let c=labelColors[l].slice(1);ids.labels.push(style(c,11,true,null,'left',true));ids.values.push(style(l.startsWith('Rejected')?'C00000':'101827',11,true,null,'right',true,l==='Rejected %'?10:l==='Total%'?9:l==='Diff'?164:3))}
-let border='<border><left/><right/><top/><bottom/><diagonal/></border><border>'+['left','right','top','bottom'].map(s=>'<'+s+' style="thin"><color rgb="FFD5DEE8"/></'+s+'>').join('')+'<diagonal/></border>';
-let xml=decl+'<styleSheet xmlns="'+NS+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;[Red]-#,##0;0"/></numFmts><fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="'+fills.length+'">'+fills.join('')+'</fills><borders count="2">'+border+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+xfs.length+'">'+xfs.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';return {ids,xml}}
-function excelWorkbook(groups,period,overall,monthly,heading){let {ids,xml}=excelStyles(),used=new Set(),names=[],sheets=[],letters='ABCDEFGHI';const cell=(col,row,v,style)=>{let ref=letters[col]+row;if(v==null)return '<c r="'+ref+'" s="'+style+'"/>';if(typeof v==='number')return '<c r="'+ref+'" s="'+style+'"><v>'+v+'</v></c>';return '<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>'};let head=['Description','Pallets','Top Frame','Layerpads'];for(let group of groups){let name=group.replace(/[\[\]:*?/\\]/g,' ').trim().replace(/^'+|'+$/g,'').slice(0,31)||'Party',base=name,i=2;while(used.has(name.toLowerCase())){let suffix=' ('+i+++')';name=base.slice(0,31-suffix.length)+suffix}used.add(name.toLowerCase());names.push(name);let rows=[];const row=(n,h,c)=>'<row r="'+n+'" ht="'+h+'" customHeight="1">'+c+'</row>';rows.push(row(1,32,Array.from({length:9},(_,j)=>cell(j,1,j===0?group:null,ids.title)).join('')));rows.push(row(3,24,[0,5].map((o,i)=>Array.from({length:4},(_,j)=>cell(o+j,3,j===0?(i?heading+' | '+period:'Overall status | All available dates'):null,i?ids.monthly:ids.overall)).join('')).join('')));rows.push(row(4,23,[0,5].map(o=>head.map((v,j)=>cell(o+j,4,v,ids.head)).join('')).join('')));let a=detailRows(overall.get(group)),b=detailRows(monthly.get(group));for(let k=0;k<6;k++){let n=k+5;rows.push(row(n,23,[[0,a[k]],[5,b[k]]].map(([o,[l,v]])=>cell(o,n,l,ids.labels[k])+v.map((x,j)=>cell(o+j+1,n,x,ids.values[k])).join('')).join('')))}
-sheets.push(decl+'<worksheet xmlns="'+NS+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" zoomScale="90" workbookViewId="0"/></sheetViews><cols><col min="1" max="1" width="19" customWidth="1"/><col min="2" max="4" width="14" customWidth="1"/><col min="5" max="5" width="3" customWidth="1"/><col min="6" max="6" width="19" customWidth="1"/><col min="7" max="9" width="14" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData><mergeCells count="3"><mergeCell ref="A1:I1"/><mergeCell ref="A3:D3"/><mergeCell ref="F3:I3"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left=".25" right=".25" top=".4" bottom=".4" header=".2" footer=".2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>')}
-let types=decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+names.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>';
-let book=decl+'<workbook xmlns="'+NS+'" xmlns:r="'+REL+'"><bookViews><workbookView/></bookViews><sheets>'+names.map((n,i)=>'<sheet name="'+xmlEsc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><definedNames>'+names.map((n,i)=>'<definedName name="_xlnm.Print_Area" localSheetId="'+i+'">'+xmlEsc("'"+n.replace(/'/g,"''")+"'!$A$1:$I$10")+'</definedName>').join('')+'</definedNames></workbook>';
-let rels=decl+'<Relationships xmlns="'+PKG+'">'+names.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+REL+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(names.length+1)+'" Type="'+REL+'/styles" Target="styles.xml"/></Relationships>';
-return zipStore([['[Content_Types].xml',types],['_rels/.rels',decl+'<Relationships xmlns="'+PKG+'"><Relationship Id="rId1" Type="'+REL+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],['xl/workbook.xml',book],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',xml],...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',s])])}
-function partyCanvas(group,period,overall,monthly,panelHeading){let c=document.createElement('canvas');c.width=2000;c.height=770;let ctx=c.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#f3f6fa';ctx.fillRect(0,0,1000,385);function rect(x,y,w,h,fill,r=0,outline){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(outline){ctx.strokeStyle=outline;ctx.lineWidth=1;ctx.stroke()}}function t(x,y,v,size=13,bold=false,color='#101827',align='left'){ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(v,x,y)}
-rect(12,12,976,65,'#17365D',12);let size=24;ctx.font='bold '+size+'px Arial';while(ctx.measureText(group).width>930&&size>10){size--;ctx.font='bold '+size+'px Arial'}t(500,34,group,size,true,'white','center');t(500,59,'PACKAGING MATERIAL STATUS  |  '+period.toUpperCase(),11,false,'white','center');
-for(let [x,arr,heading,sub,accent] of [[12,overall,'Overall status','All available dates','#17365D'],[506,monthly,panelHeading,period,'#00B050']]){rect(x,88,482,265,'white',12,'#dce4ee');rect(x+10,94,462,26,accent,5);t(x+14,107,heading,16,true,'white');t(x+468,107,sub,11,false,'white','right');rect(x+10,125,462,28,'#DFE6EF',5);let ends=[x+250,x+355,x+464];t(x+18,139,'Description',12,true);['Pallets','Top Frame','Layerpads'].forEach((l,j)=>t(ends[j],139,l,12,true,'#101827','right'));detailRows(arr).forEach(([l,vs],i)=>{let y=171.5+i*30;t(x+18,y,l,13,true,labelColors[l]);vs.forEach((v,j)=>t(ends[j],y,v==null?'-':value(l,v),13,true,l.startsWith('Rejected')||(l==='Diff'&&v<0)?'#C00000':'#101827','right'))})}t(500,369,'Warehouse Real Time  |  Quantities in units',11,false,'#344256','center');return c}
-async function pngBytes(g,p,a,b,heading){let c=partyCanvas(g,p,a,b,heading);let blob=await new Promise((res,rej)=>c.toBlob(v=>v?res(v):rej(Error('Unable to create PNG')),'image/png'));return new Uint8Array(await blob.arrayBuffer())}
-function excelDownload(all){
-  let {g,activeGroups,a,b,ovMap,moMap,period,key,heading}=detailData();
-  if(!all){let o=new Map([[g,a]]), m=new Map([[g,b]]);download(filename(g)+'_Summary_2_'+key+'.xlsx',excelWorkbook([g],period,o,m,heading),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return}
-  download('Parties_Summary_2_'+key+'.xlsx',excelWorkbook(activeGroups,period,ovMap,moMap,heading),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-}
-async function exportImages(all){
-  let {g,activeGroups,a,b,ovMap,moMap,period,key,heading}=detailData();
-  if(!all){download(filename(g)+'_'+key+'.png',await pngBytes(g,period,a,b,heading),'image/png');return}
-  let entries=[];for(let group of activeGroups)entries.push([filename(group)+'_'+key+'.png',await pngBytes(group,period,ovMap.get(group),moMap.get(group),heading)]);
-  download('Party_Reports_'+key+'.zip',zipStore(entries),'application/zip');
-}
-function exportAction(id,fn){$(id).onclick=async()=>{let b=$(id);b.disabled=true;try{await fn()}catch(e){alert('Export failed: '+e.message)}finally{b.disabled=false}}}
-exportAction('partyPng',()=>exportImages(false));exportAction('allPng',()=>exportImages(true));exportAction('partyXlsx',()=>excelDownload(false));exportAction('allXlsx',()=>excelDownload(true));
+function dateLabel(d) { return d ? d.slice(8) + '-' + months[Number(d.slice(5, 7)) - 1].slice(0, 3) + '-' + d.slice(0, 4) : ''; }
 
-let embedded=JSON.parse($('embedded').textContent);
-if(embedded){
-  data=embedded;
-  rawAudit=embedded.audit||null;
-  $('reportMeta').textContent='Report ID: '+data.meta.id+' | Generated: '+data.meta.generated+' | Source: '+data.meta.source;
-  init();
-  if(data.view){
-    for(let k of ['sy','sm','sg','dg','dy','dm','my','mg']){if(data.view[k]!=null)msSet(k,data.view[k])}
-    refreshMonthlyCustomers(data.view.mc||[]);
-    drill=data.view.drill||null;
-    render();renderDetail();renderMonthly();
-    tab(data.view.tab||allowedTabs[0]);
-  }else{
-    tab(allowedTabs[0]);
+/* 1. Summary Tab */
+function render() {
+  let ys = msGet('sy'), ms = msGet('sm'), gs = msGet('sg'), rows = filtered(ys, ms, gs), map = sums(rows);
+  let activeGroups = gs.length ? data.groups.filter(([g]) => gs.includes(g)) : data.groups;
+  let total = activeGroups.reduce((acc, [g]) => add(acc, map.get(g) || zero()), zero());
+  let period = [fmtSel([...ms].map(Number).sort((a, b) => a - b), 'All months', v => months[v - 1]), fmtSel([...ys].sort(), 'All years'), fmtSel(gs, 'All Customers', x => x, 2)].join(' · ');
+  let headers = drill ? ['Sub-Customer / Account', 'SAP Code', ...metrics.slice(0, 6)] : ['Customer', 'Starting Date', ...metrics.slice(0, 6)];
+  let colors = ['#173B50','#843B3B','#00B050','#00B050','#00B050','#17365D','#17365D','#17365D'];
+  let body = [], foot = total, kpiTotals = total, headHtml = '';
+  if (drill) {
+    let by = new Map();
+    for (let x of rows.filter(x => x.g === drill && x.seen)) {
+      let k = JSON.stringify([x.n, x.t, x.c]);
+      let old = by.get(k) || {n: x.n, c: x.c, t: x.t, a: zero()};
+      old.a = add(old.a, x.a);
+      by.set(k, old);
+    }
+    body = [...by.values()].sort((a, b) => sortStr(a.n, b.n) || sortStr(a.t, b.t) || sortStr(a.c, b.c)).map(x => [x.n, x.c, x.a]);
+    foot = body.reduce((a, x) => add(a, x[2]), zero());
+    kpiTotals = foot;
+    headHtml = '<div class="bar"><h2 style="margin:0">Sub-Customer Breakdown · ' + esc(drill) + '</h2><button id="back">← Back to Customers</button></div><p class="muted">' + esc(period) + '</p>';
+    headHtml += '<p class="muted">' + (body.length ? 'Scroll horizontally if needed to view all columns.' : 'No dispatch or receiving quantities for the selected period.') + (body.some(x => x[0] === 'Group-level receipts') ? ' Group-level receipts use a shared vendor code.' : '') + '</p>';
+  } else {
+    body = activeGroups.map(([g, dt]) => [g, dateLabel(dt), map.get(g) || zero()]);
+    headHtml = '<h2 class="heading">Customer-wise Summary</h2><p class="muted">' + esc(period) + ' &nbsp;|&nbsp; 🟩 Dispatch &nbsp; 🟦 Received</p><p class="muted control">Select a customer checkbox to view its account-level breakdown.</p>';
+  }
+  const row = (x, i, isTotal = false) => '<tr><td>' + (!drill && !isTotal ? '<input type="checkbox" data-row="' + i + '" aria-label="View accounts">' : '') + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td>' + x[2].slice(0, 6).map((v, j) => '<td class="num ' + (j < 3 ? 'd' : 'r') + '">' + fmt(v) + '</td>').join('') + '</tr>';
+  const ths = headers.map((h, i) => '<th class="' + (i >= 2 ? 'num' : '') + '" style="background:' + (drill ? '#DFE6EF' : colors[i]) + ';' + (drill ? 'color:#101827' : '') + '">' + h + '</th>').join('');
+  let html = kpiCardsHtml(kpiTotals, 'summary') +
+    '<div class="card">' + headHtml +
+    '<div class="wrap"><table class="summary ' + (drill ? 'customer' : '') + '"><thead><tr>' + ths + '</tr></thead><tbody>' + body.map((x, i) => row(x, i)).join('') + '</tbody><tfoot>' + row(['Grand Total', '', foot], 0, true) + '</tfoot></table></div>' +
+    '</div>';
+  $('summaryContent').innerHTML = html;
+  $('back')?.addEventListener('click', () => { drill = null; render(); });
+  $('summaryContent').querySelectorAll('input[data-row]').forEach(x => x.addEventListener('change', () => { drill = body[Number(x.dataset.row)][0]; render(); }));
+}
+
+/* 2. Summary 2 Tab */
+function detailRows(a) {
+  let d = a.slice(0, 3), r = a.slice(3, 6), rej = a.slice(6, 9), diff = d.map((v, i) => v - r[i]);
+  return [['Dispatch', d], ['Received', r], ['Diff', diff], ['Total%', diff.map((v, i) => d[i] === 0 ? null : v / d[i])], ['Rejected', rej], ['Rejected %', rej.map((v, i) => r[i] === 0 ? null : v / r[i])]];
+}
+const labelColors = {'Dispatch':'#07532F','Received':'#17365D','Diff':'#8C2020','Total%':'#263244','Rejected':'#C00000','Rejected %':'#C00000'};
+function value(label, v) { return v == null ? '—' : label === 'Total%' ? (v * 100).toFixed(0) + '%' : label === 'Rejected %' ? (v * 100).toFixed(2) + '%' : fmt(v); }
+function panel(title, sub, a, accent) {
+  return '<div class="detail"><div class="detail-head" style="background:' + accent + '">' + title + '<small>' + esc(sub) + '</small></div><table><thead><tr><th>Description</th><th class="num">Pallets</th><th class="num">Top Frame</th><th class="num">Layerpads</th></tr></thead><tbody>' + detailRows(a).map(([l, vs]) => '<tr><td style="color:' + labelColors[l] + '">' + l + '</td>' + vs.map(v => '<td class="num" style="color:' + (l.startsWith('Rejected') || (l === 'Diff' && v < 0) ? '#C00000' : '#101827') + '">' + value(l, v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+function startDateOf(groupName) {
+  const found = data.groups.find(([g]) => g === groupName);
+  return found ? dateLabel(found[1]) : '';
+}
+function detailData() {
+  let gs = msGet('dg'), ys = msGet('dy'), ms = msGet('dm'), pm = periodMeta(ys, ms);
+  let activeGroups = gs.length ? gs : data.groups.map(([g]) => g);
+  let label, startDate = '';
+  if (gs.length === 1) {
+    label = gs[0];
+    startDate = startDateOf(gs[0]);
+  } else if (gs.length > 1) {
+    label = 'You selected multiple customers';
+  } else {
+    label = 'All Customers';
+  }
+  let ovMap = sums(data.rows), moMap = sums(filtered(ys, ms));
+  let a = activeGroups.reduce((acc, g) => add(acc, ovMap.get(g) || zero()), zero());
+  let b = activeGroups.reduce((acc, g) => add(acc, moMap.get(g) || zero()), zero());
+  return {g: label, startDate, activeGroups, ys, ms, a, b, ovMap, moMap, period: pm.text, key: pm.key, heading: pm.heading};
+}
+function renderDetail() {
+  let {g, startDate, a, b, period, heading} = detailData();
+  let startHtml = startDate ? '<div class="start-pill">Starting Date: ' + esc(startDate) + '</div>' : '';
+  $('detailContent').innerHTML =
+    kpiCardsHtml(b, 'detail') +
+    '<div class="report"><div class="report-header"><h2>' + esc(g) + '</h2>' + startHtml + '<p>PACKAGING MATERIAL STATUS &nbsp; | &nbsp; ' + esc(period.toUpperCase()) + '</p></div><div class="pair">' + panel('Overall status', 'All available dates', a, '#17365D') + panel(heading, period, b, '#00B050') + '</div><div class="foot">PABC Warehouse Returnable Report &nbsp; | &nbsp; Quantities in units</div></div>';
+}
+
+/* 3. Month-wise Report Tab */
+function monthlyBuckets(ys, gs, cs) {
+  let rows = filtered(ys, [], gs, cs), buckets = Array.from({length: 12}, () => zero());
+  for (let x of rows) {
+    let idx = Number(x.m.slice(5)) - 1;
+    if (idx >= 0 && idx < 12) buckets[idx] = add(buckets[idx], x.a);
+  }
+  return {buckets, totals: buckets.reduce(add, zero())};
+}
+function renderMonthly() {
+  let ys = msGet('my'), gs = msGet('mg'), cs = msGet('mc');
+  let {buckets, totals} = monthlyBuckets(ys, gs, cs);
+  let body = months.map((name, i) => {
+    let b = buckets[i];
+    return '<tr><td>' + name + '</td>' +
+      '<td class="mw-disp">' + fmt(b[0]) + '</td><td class="mw-disp">' + fmt(b[2]) + '</td><td class="mw-disp">' + fmt(b[1]) + '</td>' +
+      '<td class="mw-rec">' + fmt(b[3]) + '</td><td class="mw-rec">' + fmt(b[5]) + '</td><td class="mw-rec">' + fmt(b[4]) + '</td>' +
+      '<td class="mw-rej">' + fmt(b[6]) + '</td><td class="mw-rej">' + fmt(b[8]) + '</td><td class="mw-rej">' + fmt(b[7]) + '</td>' +
+      '<td class="mw-rejp">' + pct(b[6], b[3], 2) + '</td><td class="mw-rejp">' + pct(b[8], b[5], 2) + '</td><td class="mw-rejp">' + pct(b[7], b[4], 2) + '</td>' +
+    '</tr>';
+  }).join('');
+  let t = totals;
+  let custLabel = gs.length > 1 ? 'Multiple customers selected' : fmtSel(gs, 'All Customers', x => x, 2);
+  let caption = [custLabel, fmtSel(cs, 'All Sub-Customers', x => x, 2), fmtSel([...ys].sort(), 'All years')].join(' · ');
+  $('monthlyContent').innerHTML =
+    kpiCardsHtml(t, 'monthly') +
+    '<div class="card"><h2 class="heading">Month-wise Returnable Report</h2><p class="muted">' + esc(caption) + '</p>' +
+    '<div class="wrap"><table class="mw-table"><thead>' +
+      '<tr><th rowspan="2" class="mw-h-month">Months</th><th colspan="3" class="mw-h-disp">Dispatches</th><th colspan="3" class="mw-h-rec">Received</th><th colspan="3" class="mw-h-rej">Rejections</th><th colspan="3" class="mw-h-rejp">Rejected % (vs Received)</th></tr>' +
+      '<tr>' +
+        '<th class="mw-h-disp-sub">Pallets</th><th class="mw-h-disp-sub">Layer pads</th><th class="mw-h-disp-sub">Top Frames</th>' +
+        '<th class="mw-h-rec-sub">Pallets</th><th class="mw-h-rec-sub">Layer pads</th><th class="mw-h-rec-sub">Top Frames</th>' +
+        '<th class="mw-h-rej-sub">Pallets</th><th class="mw-h-rej-sub">Layer pads</th><th class="mw-h-rej-sub">Top Frames</th>' +
+        '<th class="mw-h-rejp-sub">Pallets %</th><th class="mw-h-rejp-sub">Layer pads %</th><th class="mw-h-rejp-sub">Top Frames %</th>' +
+      '</tr>' +
+    '</thead><tbody>' + body + '</tbody><tfoot>' +
+      '<tr><td>Totals</td>' +
+        '<td class="mw-disp">' + fmt(t[0]) + '</td><td class="mw-disp">' + fmt(t[2]) + '</td><td class="mw-disp">' + fmt(t[1]) + '</td>' +
+        '<td class="mw-rec">' + fmt(t[3]) + '</td><td class="mw-rec">' + fmt(t[5]) + '</td><td class="mw-rec">' + fmt(t[4]) + '</td>' +
+        '<td class="mw-rej">' + fmt(t[6]) + '</td><td class="mw-rej">' + fmt(t[8]) + '</td><td class="mw-rej">' + fmt(t[7]) + '</td>' +
+        '<td class="mw-rejp">' + pct(t[6], t[3], 2) + '</td><td class="mw-rejp">' + pct(t[8], t[5], 2) + '</td><td class="mw-rejp">' + pct(t[7], t[4], 2) + '</td>' +
+      '</tr>' +
+    '</tfoot></table></div></div>';
+}
+
+/* 4. Audit Tab */
+function renderAudit() {
+  let html = '<div class="audit-rules"><h2 class="heading">Data Audit — Calculation Working</h2><p><strong>Source workbook SHA-256:</strong> <span style="overflow-wrap:anywhere">' + esc(data.meta.sha256) + '</span></p><p>Included rows: ' + Object.entries(data.counts).map(([k, v]) => esc(k) + ' ' + fmt(v)).join(' | ') + '</p><h3>Dispatch layer conversion rules</h3><div class="wrap"><table><thead><tr><th>Category</th><th>Pallet / Top Frame divisor</th><th>Layer Pad divisor</th></tr></thead><tbody><tr><td>17 Layers (default)</td><td>9,775</td><td>543</td></tr><tr><td>18 Layers</td><td>10,350</td><td>544.5</td></tr><tr><td>20 Layers</td><td>11,500</td><td>547.61</td></tr></tbody></table></div><p><strong>Dispatch:</strong> Net Dispatch Qty ÷ respective divisor. D Top Frame = D Pallets. Mehran Bottlers (Pvt) Ltd. layer pads = 0. Classification comes from Item Description (17 lay, 18 lay, 20 lay; otherwise 17 Layers).</p><p><strong>Dispatch filters:</strong> after 31-Dec-2023, allowed can Item Groups, customer master match, Starting Date cutoff, and Coke / MBL delivery reference match for designated customer codes.</p><p><strong>Received:</strong> GRPO Qty − GRQty; classify by Item Description into Pallets, Top Frame or Layer Pads. Ends wooden pallet descriptions are excluded. Vendor codes with a shared customer mapping are retained as group-level receipts.</p><p><strong>Warehouse receiving:</strong> matched customer code; rejected quantities taken directly from receiving data. Starting Date cutoff is not applied to this table.</p></div>';
+  if (!rawAudit) { $('auditContent').innerHTML = html + '<p class="muted">Detailed working was not included in this shared report. Request an audit-enabled report from the administrator.</p>'; return; }
+  const descriptions = {'Dispatch':'Filtered dispatch with layer classification, conversion divisors, delivery references and calculated pallets, top frames and layer pads.','Received':'Filtered GRPO records, net quantity, material classification, party/account attribution and calculated received quantities.','Warehouse receiving':'Matched warehouse receiving and rejected quantities.','Helper Table':'Customer/vendor/group master and starting dates.','Coke / MBL delivery reference':'Approved SAP delivery numbers used for dispatch filtering.','Combined fact table':'Final transaction-level table used by Summary, Summary 2 and Month wise report.'};
+  let tables = Object.entries(rawAudit);
+  for (let [i, [name, rows]] of tables.entries()) html += '<details class="audit" ' + (i === 0 ? 'open' : '') + '><summary>' + esc(name) + ' (' + fmt(rows.length) + ' rows)</summary><p class="muted">' + esc(descriptions[name] || '') + '</p><div id="auditTable' + i + '"></div></details>';
+  $('auditContent').innerHTML = html;
+  for (let [i, [name, rows]] of tables.entries()) {
+    let root = $('auditTable' + i), keys = [...new Set(rows.flatMap(Object.keys))], p = 0, size = 100, query = '', category = 'All', group = 'All';
+    let catKey = name === 'Dispatch' ? 'Catgeory' : name === 'Received' ? 'Categ' : null;
+    let catOptions = catKey ? [...new Set(rows.map(r => r[catKey]))] : [];
+    let groupOptions = keys.includes('Group') ? [...new Set(rows.map(r => r.Group))].filter(Boolean).sort() : [];
+    root.innerHTML = '<div class="audit-tools"><input type="search" placeholder="Search all columns" aria-label="Search ' + esc(name) + '">' + (catKey ? '<select data-cat aria-label="Material category"><option>All</option>' + catOptions.map(v => '<option>' + esc(v) + '</option>').join('') + '</select>' : '') + (groupOptions.length ? '<select data-group aria-label="Customer"><option>All</option>' + groupOptions.map(v => '<option>' + esc(v) + '</option>').join('') + '</select>' : '') + '<select data-size aria-label="Rows per page"><option>50</option><option selected>100</option><option>250</option><option>500</option></select><button data-csv>Download all rows CSV</button><button data-filter-csv>Download filtered rows CSV</button></div><div class="wrap" data-grid></div><div class="audit-tools"><button data-prev>← Previous</button><span data-page></span><button data-next>Next →</button></div>';
+    let get = () => rows.filter(r => (category === 'All' || r[catKey] === category) && (group === 'All' || r.Group === group) && (!query || Object.values(r).some(v => String(v ?? '').toLowerCase().includes(query))));
+    const computed = new Set([...metrics,'Catgeory','Categ','Category rule','Pallet / Top Frame divisor','Layer Pad divisor','Layer Pad rule','Delivery reference rule','Net Quantity','R Pallet','R Layer_Pad','Account Type','Cutoff rule']);
+    function draw() {
+      let list = get(), pages = Math.max(1, Math.ceil(list.length / size));
+      p = Math.min(p, pages - 1);
+      root.querySelector('[data-grid]').innerHTML = '<table><thead><tr>' + keys.map(k => '<th>' + esc(k) + '</th>').join('') + '</tr></thead><tbody>' + list.slice(p * size, (p + 1) * size).map(r => '<tr>' + keys.map(k => '<td class="' + (computed.has(k) ? 'calc' : '') + '">' + esc(typeof r[k] === 'number' && computed.has(k) ? r[k].toLocaleString('en-US', {maximumFractionDigits: 6}) : r[k]) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      root.querySelector('[data-page]').textContent = list.length ? 'Rows ' + fmt(p * size + 1) + '–' + fmt(Math.min((p + 1) * size, list.length)) + ' of ' + fmt(list.length) + ' • Page ' + (p + 1) + ' / ' + pages : 'No matching rows';
+      root.querySelector('[data-prev]').disabled = p === 0;
+      root.querySelector('[data-next]').disabled = p >= pages - 1;
+    }
+    root.querySelector('input').oninput = e => { query = e.target.value.toLowerCase(); p = 0; draw(); };
+    if (catKey) root.querySelector('[data-cat]').onchange = e => { category = e.target.value; p = 0; draw(); };
+    if (groupOptions.length) root.querySelector('[data-group]').onchange = e => { group = e.target.value; p = 0; draw(); };
+    root.querySelector('[data-size]').onchange = e => { size = Number(e.target.value); p = 0; draw(); };
+    root.querySelector('[data-prev]').onclick = () => { p--; draw(); };
+    root.querySelector('[data-next]').onclick = () => { p++; draw(); };
+    root.querySelector('[data-csv]').onclick = () => csv(name, [keys, ...rows.map(r => keys.map(k => r[k]))]);
+    root.querySelector('[data-filter-csv]').onclick = () => csv(name + '_filtered', [keys, ...get().map(r => keys.map(k => r[k]))]);
+    draw();
   }
 }
-</script></body></html>
+
+/* Downloads & Exports */
+function download(name, content, type) {
+  let url = URL.createObjectURL(new Blob([content], {type})), a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function csv(name, rows) { download(name + '.csv', rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n'), 'text/csv;charset=utf-8'); }
+function tab(t) {
+  if (!allowedTabs.includes(t)) t = allowedTabs[0];
+  active = t;
+  for (let n of allTabs) { $(n).hidden = n !== t; document.querySelector('[data-tab="' + n + '"]').classList.toggle('active', n === t); }
+}
+
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+$('print').onclick = () => window.print();
+$('csvDetail').onclick = () => {
+  let {g, a, b, period, heading} = detailData();
+  csv(g + '_' + period, [['Description','Pallets','Top Frame','Layerpads'], ['Overall status'], ...detailRows(a).map(([l, v]) => [l, ...v.map(n => value(l, n))]), [heading, period], ...detailRows(b).map(([l, v]) => [l, ...v.map(n => value(l, n))])]);
+};
+$('monthlyCsv').onclick = () => {
+  let ys = msGet('my'), gs = msGet('mg'), cs = msGet('mc'), {buckets, totals} = monthlyBuckets(ys, gs, cs);
+  const header = ['Months','Dispatches - Pallets','Dispatches - Layer pads','Dispatches - Top Frames','Received - Pallets','Received - Layer pads','Received - Top Frames','Rejections - Pallets','Rejections - Layer pads','Rejections - Top Frames','Rejected % - Pallets','Rejected % - Layer pads','Rejected % - Top Frames'];
+  const rows = months.map((m, i) => {
+    let b = buckets[i];
+    return [m, Math.round(b[0]), Math.round(b[2]), Math.round(b[1]), Math.round(b[3]), Math.round(b[5]), Math.round(b[4]), Math.round(b[6]), Math.round(b[8]), Math.round(b[7]), pct(b[6], b[3], 2), pct(b[8], b[5], 2), pct(b[7], b[4], 2)];
+  });
+  let t = totals;
+  rows.push(['Totals', Math.round(t[0]), Math.round(t[2]), Math.round(t[1]), Math.round(t[3]), Math.round(t[5]), Math.round(t[4]), Math.round(t[6]), Math.round(t[8]), Math.round(t[7]), pct(t[6], t[3], 2), pct(t[8], t[5], 2), pct(t[7], t[4], 2)]);
+  csv('PABC_Month_Wise_Report_' + (ys.length ? ys.join('-') : 'All'), [header, ...rows]);
+};
+
+const utf8 = s => new TextEncoder().encode(s), xmlEsc = x => esc(x).replace(/&#39;/g, '&apos;'), filename = s => String(s).replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '') || 'Customer';
+const crcTable = Array.from({length: 256}, (_, i) => { for (let j = 0; j < 8; j++) i = (i & 1) ? (0xedb88320 ^ (i >>> 1)) : (i >>> 1); return i >>> 0; });
+function crc32(b) { let c = 0xffffffff; for (let x of b) c = crcTable[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zipStore(entries) {
+  let parts = [], central = [], offset = 0, cs = 0;
+  for (let [name, content] of entries) {
+    let n = utf8(name), b = typeof content === 'string' ? utf8(content) : content, crc = crc32(b);
+    let l = new Uint8Array(30 + n.length), v = new DataView(l.buffer);
+    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x800, true);
+    v.setUint32(14, crc, true); v.setUint32(18, b.length, true); v.setUint32(22, b.length, true); v.setUint16(26, n.length, true);
+    l.set(n, 30); parts.push(l, b);
+    let c = new Uint8Array(46 + n.length), w = new DataView(c.buffer);
+    w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x800, true);
+    w.setUint32(16, crc, true); w.setUint32(20, b.length, true); w.setUint32(24, b.length, true); w.setUint16(28, n.length, true); w.setUint32(42, offset, true);
+    c.set(n, 46); central.push(c); offset += l.length + b.length; cs += c.length;
+  }
+  let end = new Uint8Array(22), v = new DataView(end.buffer);
+  v.setUint32(0, 0x06054b50, true); v.setUint16(8, entries.length, true); v.setUint16(10, entries.length, true); v.setUint32(12, cs, true); v.setUint32(16, offset, true);
+  let out = new Uint8Array(offset + cs + 22), pos = 0;
+  for (let b of [...parts, ...central, end]) { out.set(b, pos); pos += b.length; }
+  return out;
+}
+const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PKG = 'http://schemas.openxmlformats.org/package/2006/relationships', decl = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+function excelStyles() {
+  let fonts = [], fills = ['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'], xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+  let font = (color, size, bold) => { fonts.push('<font>' + (bold ? '<b/>' : '') + '<sz val="' + size + '"/><color rgb="FF' + color + '"/><name val="Calibri"/></font>'); return fonts.length - 1; };
+  font('101827', 11, false);
+  let fill = c => { fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + c + '"/><bgColor indexed="64"/></patternFill></fill>'); return fills.length - 1; };
+  let style = (color, size, bold, bg, align, border, fmtId = 0) => {
+    let f = font(color, size, bold), fi = bg ? fill(bg) : 0;
+    xfs.push('<xf numFmtId="' + fmtId + '" fontId="' + f + '" fillId="' + fi + '" borderId="' + (border ? 1 : 0) + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyNumberFormat="1"><alignment horizontal="' + align + '" vertical="center"/></xf>');
+    return xfs.length - 1;
+  };
+  let ids = {title: style('FFFFFF', 16, true, '17365D', 'center', false), overall: style('FFFFFF', 11, true, '17365D', 'center', false), monthly: style('FFFFFF', 11, true, '00B050', 'center', false), head: style('101827', 11, true, 'DFE6EF', 'center', true), labels: [], values: []};
+  for (let l of Object.keys(labelColors)) {
+    let c = labelColors[l].slice(1);
+    ids.labels.push(style(c, 11, true, null, 'left', true));
+    ids.values.push(style(l.startsWith('Rejected') ? 'C00000' : '101827', 11, true, null, 'right', true, l === 'Rejected %' ? 10 : l === 'Total%' ? 9 : l === 'Diff' ? 164 : 3));
+  }
+  let border = '<border><left/><right/><top/><bottom/><diagonal/></border><border>' + ['left','right','top','bottom'].map(s => '<' + s + ' style="thin"><color rgb="FFD5DEE8"/></' + s + '>').join('') + '<diagonal/></border>';
+  let xml = decl + '<styleSheet xmlns="' + NS + '"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;[Red]-#,##0;0"/></numFmts><fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts><fills count="' + fills.length + '">' + fills.join('') + '</fills><borders count="2">' + border + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  return {ids, xml};
+}
+function excelWorkbook(groups, period, overall, monthly, heading) {
+  let {ids, xml} = excelStyles(), used = new Set(), names = [], sheets = [], letters = 'ABCDEFGHI';
+  const cell = (col, row, v, style) => {
+    let ref = letters[col] + row;
+    if (v == null) return '<c r="' + ref + '" s="' + style + '"/>';
+    if (typeof v === 'number') return '<c r="' + ref + '" s="' + style + '"><v>' + v + '</v></c>';
+    return '<c r="' + ref + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
+  };
+  let head = ['Description', 'Pallets', 'Top Frame', 'Layerpads'];
+  for (let group of groups) {
+    let name = group.replace(/[\[\]:*?/\\]/g, ' ').trim().replace(/^'+|'+$/g, '').slice(0, 31) || 'Customer', base = name, i = 2;
+    while (used.has(name.toLowerCase())) { let suffix = ' (' + i++ + ')'; name = base.slice(0, 31 - suffix.length) + suffix; }
+    used.add(name.toLowerCase()); names.push(name);
+    let sd = startDateOf(group);
+    let titleText = sd ? group + '  |  Starting Date: ' + sd : group;
+    let rows = [];
+    const row = (n, h, c) => '<row r="' + n + '" ht="' + h + '" customHeight="1">' + c + '</row>';
+    rows.push(row(1, 32, Array.from({length: 9}, (_, j) => cell(j, 1, j === 0 ? titleText : null, ids.title)).join('')));
+    rows.push(row(3, 24, [0, 5].map((o, i) => Array.from({length: 4}, (_, j) => cell(o + j, 3, j === 0 ? (i ? heading + ' | ' + period : 'Overall status | All available dates') : null, i ? ids.monthly : ids.overall)).join('')).join('')));
+    rows.push(row(4, 23, [0, 5].map(o => head.map((v, j) => cell(o + j, 4, v, ids.head)).join('')).join('')));
+    let a = detailRows(overall.get(group)), b = detailRows(monthly.get(group));
+    for (let k = 0; k < 6; k++) {
+      let n = k + 5;
+      rows.push(row(n, 23, [[0, a[k]], [5, b[k]]].map(([o, [l, v]]) => cell(o, n, l, ids.labels[k]) + v.map((x, j) => cell(o + j + 1, n, x, ids.values[k])).join('')).join('')));
+    }
+    sheets.push(decl + '<worksheet xmlns="' + NS + '"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" zoomScale="90" workbookViewId="0"/></sheetViews><cols><col min="1" max="1" width="19" customWidth="1"/><col min="2" max="4" width="14" customWidth="1"/><col min="5" max="5" width="3" customWidth="1"/><col min="6" max="6" width="19" customWidth="1"/><col min="7" max="9" width="14" customWidth="1"/></cols><sheetData>' + rows.join('') + '</sheetData><mergeCells count="3"><mergeCell ref="A1:I1"/><mergeCell ref="A3:D3"/><mergeCell ref="F3:I3"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left=".25" right=".25" top=".4" bottom=".4" header=".2" footer=".2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>');
+  }
+  let types = decl + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + names.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>';
+  let book = decl + '<workbook xmlns="' + NS + '" xmlns:r="' + REL + '"><bookViews><workbookView/></bookViews><sheets>' + names.map((n, i) => '<sheet name="' + xmlEsc(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets><definedNames>' + names.map((n, i) => '<definedName name="_xlnm.Print_Area" localSheetId="' + i + '">' + xmlEsc("'" + n.replace(/'/g, "''") + "'!$A$1:$I$10") + '</definedName>').join('') + '</definedNames></workbook>';
+  let rels = decl + '<Relationships xmlns="' + PKG + '">' + names.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + REL + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (names.length + 1) + '" Type="' + REL + '/styles" Target="styles.xml"/></Relationships>';
+  return zipStore([['[Content_Types].xml', types], ['_rels/.rels', decl + '<Relationships xmlns="' + PKG + '"><Relationship Id="rId1" Type="' + REL + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'], ['xl/workbook.xml', book], ['xl/_rels/workbook.xml.rels', rels], ['xl/styles.xml', xml], ...sheets.map((s, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', s])]);
+}
+function partyCanvas(group, period, overall, monthly, panelHeading, startDate = '') {
+  let c = document.createElement('canvas'); c.width = 2000; c.height = 790;
+  let ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.fillStyle = '#f3f6fa'; ctx.fillRect(0, 0, 1000, 395);
+  function rect(x, y, w, h, fill, r = 0, outline) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = 1; ctx.stroke(); } }
+  function t(x, y, v, size = 13, bold = false, color = '#101827', align = 'left') { ctx.font = (bold ? 'bold ' : '') + size + 'px Arial, sans-serif'; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(v, x, y); }
+  rect(12, 12, 976, 72, '#17365D', 12);
+  let size = 23; ctx.font = 'bold ' + size + 'px Arial';
+  while (ctx.measureText(group).width > 930 && size > 10) { size--; ctx.font = 'bold ' + size + 'px Arial'; }
+  t(500, 34, group, size, true, 'white', 'center');
+  let subLine = (startDate ? 'STARTING DATE: ' + startDate.toUpperCase() + '  |  ' : '') + 'PACKAGING MATERIAL STATUS  |  ' + period.toUpperCase();
+  t(500, 62, subLine, 11, false, '#e2e8f0', 'center');
+  for (let [x, arr, heading, sub, accent] of [[12, overall, 'Overall status', 'All available dates', '#17365D'], [506, monthly, panelHeading, period, '#00B050']]) {
+    rect(x, 96, 482, 265, 'white', 12, '#dce4ee');
+    rect(x + 10, 102, 462, 26, accent, 5);
+    t(x + 14, 115, heading, 16, true, 'white');
+    t(x + 468, 115, sub, 11, false, 'white', 'right');
+    rect(x + 10, 133, 462, 28, '#DFE6EF', 5);
+    let ends = [x + 250, x + 355, x + 464];
+    t(x + 18, 147, 'Description', 12, true);
+    ['Pallets', 'Top Frame', 'Layerpads'].forEach((l, j) => t(ends[j], 147, l, 12, true, '#101827', 'right'));
+    detailRows(arr).forEach(([l, vs], i) => {
+      let y = 179.5 + i * 30;
+      t(x + 18, y, l, 13, true, labelColors[l]);
+      vs.forEach((v, j) => t(ends[j], y, v == null ? '-' : value(l, v), 13, true, l.startsWith('Rejected') || (l === 'Diff' && v < 0) ? '#C00000' : '#101827', 'right'));
+    });
+  }
+  t(500, 378, 'PABC Warehouse Returnable Report  |  Quantities in units', 11, false, '#344256', 'center');
+  return c;
+}
+async function pngBytes(g, p, a, b, heading, startDate = '') {
+  let c = partyCanvas(g, p, a, b, heading, startDate);
+  let blob = await new Promise((res, rej) => c.toBlob(v => v ? res(v) : rej(Error('Unable to create PNG')), 'image/png'));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+function excelDownload(all) {
+  let {g, activeGroups, a, b, ovMap, moMap, period, key, heading} = detailData();
+  if (!all) {
+    let o = new Map([[g, a]]), m = new Map([[g, b]]);
+    download(filename(g) + '_Summary_2_' + key + '.xlsx', excelWorkbook([g], period, o, m, heading), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    return;
+  }
+  download('PABC_Customers_Summary_2_' + key + '.xlsx', excelWorkbook(activeGroups, period, ovMap, moMap, heading), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+async function exportImages(all) {
+  let {g, startDate, activeGroups, a, b, ovMap, moMap, period, key, heading} = detailData();
+  if (!all) { download(filename(g) + '_' + key + '.png', await pngBytes(g, period, a, b, heading, startDate), 'image/png'); return; }
+  let entries = [];
+  for (let group of activeGroups) entries.push([filename(group) + '_' + key + '.png', await pngBytes(group, period, ovMap.get(group), moMap.get(group), heading, startDateOf(group))]);
+  download('PABC_Customer_Reports_' + key + '.zip', zipStore(entries), 'application/zip');
+}
+function exportAction(id, fn) {
+  $(id).onclick = async () => { let b = $(id); b.disabled = true; try { await fn(); } catch (e) { alert('Export failed: ' + e.message); } finally { b.disabled = false; } };
+}
+exportAction('partyPng', () => exportImages(false));
+exportAction('allPng', () => exportImages(true));
+exportAction('partyXlsx', () => excelDownload(false));
+exportAction('allXlsx', () => excelDownload(true));
+
+/* Shareable HTML Builder */
+function updateAuditCheckboxVisibility() {
+  if (!$('auditOptionWrap') || !$('downloadShareHtml')) return;
+  const checkedTabs = [...document.querySelectorAll('#tabChecks input:checked')].map(i => i.value);
+  $('auditOptionWrap').hidden = !checkedTabs.includes('audit');
+  $('downloadShareHtml').disabled = checkedTabs.length === 0;
+}
+document.querySelectorAll('#tabChecks input').forEach(i => i.onchange = updateAuditCheckboxVisibility);
+if ($('includeAuditChk')) $('includeAuditChk').onchange = () => { $('auditWarn').hidden = !$('includeAuditChk').checked; };
+
+if ($('downloadShareHtml')) $('downloadShareHtml').onclick = () => {
+  const selectedTabs = [...document.querySelectorAll('#tabChecks input:checked')].map(i => i.value);
+  if (!selectedTabs.length) { alert('Select at least one tab to include.'); return; }
+  const includeAudit = selectedTabs.includes('audit') && $('includeAuditChk').checked;
+  const payload = {
+    groups: data.groups, rows: data.rows, counts: data.counts,
+    audit: includeAudit ? rawAudit : null, tabs: selectedTabs,
+    view: {
+      tab: selectedTabs.includes(active) ? active : selectedTabs[0],
+      sy: msGet('sy'), sm: msGet('sm'), sg: msGet('sg'),
+      dg: msGet('dg'), dy: msGet('dy'), dm: msGet('dm'),
+      my: msGet('my'), mg: msGet('mg'), mc: msGet('mc'), drill
+    },
+    meta: {...data.meta, audit_included: includeAudit}
+  };
+  const encoded = JSON.stringify(payload).replace(/</g, '\\u003c');
+  const docClone = document.documentElement.cloneNode(true);
+  docClone.querySelectorAll('script[src]').forEach(s => s.remove());
+  docClone.querySelector('#uploadBox')?.remove();
+  docClone.querySelector('#shareBox')?.remove();
+  for (const id of ['sy','sm','sg','dg','dy','dm','my','mg','mc']) { const n = docClone.querySelector('#' + id); if (n) { n.innerHTML = ''; n.className = ''; } }
+  docClone.querySelector('#summaryContent').innerHTML = '';
+  docClone.querySelector('#detailContent').innerHTML = '';
+  docClone.querySelector('#monthlyContent').innerHTML = '';
+  docClone.querySelector('#auditContent').innerHTML = '';
+  docClone.querySelector('#app').hidden = true;
+  docClone.querySelector('title').textContent = 'PABC Warehouse Returnable Report';
+  docClone.querySelector('#embedded').textContent = encoded;
+  download('PABC_Warehouse_Returnable_Report.html', '<!doctype html>\n' + docClone.outerHTML, 'text/html;charset=utf-8');
+};
+
+/* File upload handler */
+const fileInput = $('xlsxFile');
+if (fileInput) {
+  fileInput.onchange = async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (typeof XLSX === 'undefined') {
+      $('status').innerHTML = '<div class="error">Excel parser (SheetJS) failed to load. Please check your internet connection and reload the page.</div>';
+      return;
+    }
+    $('status').innerHTML = '<p class="muted">Processing workbook…</p>';
+    try {
+      const buf = await file.arrayBuffer();
+      const checksum = await sha256Hex(buf);
+      const wb = XLSX.read(buf, {type: 'array', cellDates: false});
+      data = processWorkbook(wb, file.name, checksum);
+      rawAudit = data.audit;
+      $('reportMeta').innerHTML = '<strong>Report ID:</strong> ' + esc(data.meta.id) + '<br><strong>Generated:</strong> ' + esc(data.meta.generated) + ' | <strong>Source:</strong> ' + esc(data.meta.source);
+      $('status').innerHTML = '<div class="ok">Loaded <strong>' + esc(file.name) + '</strong> — Dispatch: ' + fmt(data.counts.Dispatch) + ' | Received: ' + fmt(data.counts.Received) + ' | Warehouse receiving: ' + fmt(data.counts['Warehouse receiving']) + '</div>';
+      init();
+      updateAuditCheckboxVisibility();
+    } catch (err) {
+      $('status').innerHTML = '<div class="error">Unable to process workbook: ' + esc(err.message || err) + '</div>';
+    }
+  };
+}
+
+/* Offline embedded viewer bootstrap */
+let embedded = JSON.parse($('embedded').textContent);
+if (embedded) {
+  data = embedded;
+  rawAudit = embedded.audit || null;
+  $('reportMeta').innerHTML = '<strong>Report ID:</strong> ' + esc(data.meta.id) + '<br><strong>Generated:</strong> ' + esc(data.meta.generated) + ' | <strong>Source:</strong> ' + esc(data.meta.source);
+  init();
+  if (data.view) {
+    for (let k of ['sy','sm','sg','dg','dy','dm','my','mg']) { if (data.view[k] != null) msSet(k, data.view[k]); }
+    refreshMonthlyCustomers(data.view.mc || []);
+    drill = data.view.drill || null;
+    render(); renderDetail(); renderMonthly();
+    tab(data.view.tab || allowedTabs[0]);
+  }
+}
+</script>
+</body>
+</html>
