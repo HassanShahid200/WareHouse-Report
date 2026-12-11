@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 import streamlit as st
 import streamlit.components.v1 as components
 
-from engine import prepare, summary, customer_summary, month_wise_summary, detail, METRICS
+from engine import prepare, summary, customer_summary, month_wise_summary, filter_fact, detail, METRICS
 
 NAVY = '#17365D'
 GREEN = '#00B050'
@@ -63,7 +63,6 @@ st.sidebar.caption('Upload the six-sheet raw workbook. No Power Query refresh re
 
 @st.cache_data(show_spinner=False, ttl=3600)
 def load_customer_workbook(data):
-    # Use a new cache key because earlier loaders cached the group-only schema.
     result = prepare(BytesIO(data))
     customer_columns = {'Customer Name', 'Account Type', 'Account'}
     if not customer_columns.issubset(result[0].columns):
@@ -96,14 +95,34 @@ def summary_header_color(column):
         return DATE_RED
     return GREEN if column.startswith('D ') else NAVY
 
-def period_info(year, month):
-    if year == 'All' and month == 'All':
+def format_selection(items, all_label, fmt_fn=str, max_show=3):
+    if not items:
+        return all_label
+    labels = [fmt_fn(x) for x in items]
+    if len(labels) <= max_show:
+        return ', '.join(labels)
+    return f'{", ".join(labels[:max_show])} +{len(labels) - max_show} more'
+
+def period_info(sel_years, sel_months):
+    y_sorted = sorted(sel_years)
+    m_sorted = sorted(sel_months)
+    if not y_sorted and not m_sorted:
         return 'All Years & Months', 'All', 'All periods status'
-    if year != 'All' and month == 'All':
-        return f'All Months · {year}', f'{year}-All', 'Year-wise status'
-    if year == 'All' and month != 'All':
-        return f'{calendar.month_name[month]} · All Years', f'All-{month:02d}', 'Month-wise status'
-    return f'{calendar.month_name[month]} {year}', f'{year}-{month:02d}', 'Month-wise status'
+    if y_sorted and not m_sorted:
+        y_txt = ', '.join(str(y) for y in y_sorted)
+        y_key = '-'.join(str(y) for y in y_sorted)
+        return f'All Months · {y_txt}', f'{y_key}_All', 'Year-wise status'
+    if not y_sorted and m_sorted:
+        m_txt = format_selection(m_sorted, 'All months', lambda m: calendar.month_name[m] if len(m_sorted) == 1 else calendar.month_abbr[m], max_show=4)
+        m_key = '-'.join(f'{m:02d}' for m in m_sorted)
+        return f'{m_txt} · All Years', f'All_{m_key}', 'Month-wise status'
+    if len(y_sorted) == 1 and len(m_sorted) == 1:
+        return f'{calendar.month_name[m_sorted[0]]} {y_sorted[0]}', f'{y_sorted[0]}-{m_sorted[0]:02d}', 'Month-wise status'
+    y_txt = ', '.join(str(y) for y in y_sorted)
+    m_txt = format_selection(m_sorted, 'All months', lambda m: calendar.month_abbr[m], max_show=4)
+    y_key = '-'.join(str(y) for y in y_sorted)
+    m_key = '-'.join(f'{m:02d}' for m in m_sorted)
+    return f'{m_txt} · {y_txt}', f'{y_key}_{m_key}', 'Selected period status'
 
 def render_month_wise_html(df):
     rows_html = []
@@ -248,7 +267,6 @@ def display(df, height, customer_view=False, **options):
     return st.dataframe(styled, use_container_width=True, height=height, **options)
 
 def report_image(group, period_text, overall, monthly, panel_heading='Month-wise status'):
-    # Render at twice display resolution for crisp email attachments.
     scale = 2
     im = Image.new('RGB', (1000 * scale, 385 * scale), '#f3f6fa')
     draw = ImageDraw.Draw(im)
@@ -302,8 +320,7 @@ def detail_number_format(label):
 def report_filename(group, period_key):
     return re.sub(r'[^\w.-]+', '_', str(group)).strip('_') + '_' + str(period_key) + '.png'
 
-def all_party_excel(groups, period_text, overall, monthly, panel_heading='Month-wise status'):
-    # One workbook, one printable worksheet per party, with both reports.
+def all_party_excel(group_names, period_text, overall, monthly, panel_heading='Month-wise status'):
     out = BytesIO()
     with pd.ExcelWriter(out, engine='xlsxwriter', engine_kwargs={'options': {'strings_to_formulas': False, 'strings_to_urls': False}}) as writer:
         book = writer.book
@@ -317,7 +334,7 @@ def all_party_excel(groups, period_text, overall, monthly, panel_heading='Month-
             formats[label, 0] = book.add_format({**base, 'font_color': color})
             formats[label, 1] = book.add_format({**base, 'align': 'right', **detail_number_format(label)})
         used = set()
-        for group in groups.index:
+        for group in group_names:
             name = re.sub(r"[\[\]:*?/\\]", ' ', str(group)).strip(" '")[:31] or 'Party'
             candidate = name; i = 2
             while candidate.lower() in used:
@@ -384,33 +401,23 @@ def write_month_wise_sheet(writer, df, filter_label):
             fmt = (f_pal if pos == 0 else f_lp if pos == 1 else f_top[g]) if is_total else f_body[g]
             ws.write_number(r_idx, c_idx + 1, float(val), fmt)
 
-def filters(prefix, group=False):
-    cols = st.columns(3 if group else 2)
-    selected = cols[0].selectbox('Group', groups.index.tolist(), key=prefix + '_group') if group else None
-    year = cols[-2].selectbox('Year', ['All'] + years, key=prefix + '_year')
-    month = cols[-1].selectbox(
-        'Month',
-        ['All'] + list(range(1, 13)),
-        format_func=lambda m: 'All' if m == 'All' else calendar.month_name[m],
-        key=prefix + '_month',
-    )
-    return year, month, selected
-
 t1, t2, t_month, t3 = st.tabs(['Summary', 'Summary 2', 'Month wise report', 'Data audit'])
 
 with t1:
-    c1, c2 = st.columns(2)
-    year1 = c1.selectbox('Year', ['All'] + years, key='summary_year')
-    month1 = c2.selectbox('Month', ['All'] + list(range(1, 13)), format_func=lambda m: 'All' if m == 'All' else calendar.month_name[m], key='summary_month')
-    filtered = fact
-    if year1 != 'All':
-        filtered = filtered[filtered.Date.dt.year.eq(year1)]
-    if month1 != 'All':
-        filtered = filtered[filtered.Date.dt.month.eq(month1)]
-    period_label = ('All months' if month1 == 'All' else calendar.month_name[month1]) + ' · ' + ('All years' if year1 == 'All' else str(year1))
-    monthly1 = summary(filtered, groups)
+    c1, c2, c3 = st.columns(3)
+    years1 = c1.multiselect('Year', years, default=[], placeholder='All years', key='summary_years')
+    months1 = c2.multiselect('Month', list(range(1, 13)), default=[], format_func=lambda m: calendar.month_name[m], placeholder='All months', key='summary_months')
+    groups1 = c3.multiselect('Group (Parties)', groups.index.tolist(), default=[], placeholder='All groups', key='summary_groups')
+    filtered = filter_fact(fact, years=years1, months=months1, groups=groups1)
+    active_groups1 = groups.loc[groups1] if groups1 else groups
+    period_label = ' · '.join([
+        format_selection(sorted(months1), 'All months', lambda m: calendar.month_name[m]),
+        format_selection(sorted(years1), 'All years'),
+        format_selection(groups1, 'All groups', max_show=2),
+    ])
+    monthly1 = summary(filtered, active_groups1)
     summary1 = with_total(monthly1[SUMMARY_METRICS]).rename(columns=RECEIVED_LABELS)
-    summary1.insert(0, 'Starting Date', groups.dt.strftime('%d-%b-%Y').reindex(summary1.index).fillna(''))
+    summary1.insert(0, 'Starting Date', active_groups1.dt.strftime('%d-%b-%Y').reindex(summary1.index).fillna(''))
     table_height = min(600, 38 * (len(summary1) + 1) + 8)
     selected_group = st.session_state.get('summary_drilldown_group')
     title, action = st.columns([5, 1], vertical_alignment='center')
@@ -456,40 +463,43 @@ with t1:
         col.metric(label, '—' if pd.isna(value) else f'{value:.2%}')
 
 with t2:
-    year2, month2, selected = filters('detail', True)
-    filtered2 = fact
-    if year2 != 'All':
-        filtered2 = filtered2[filtered2.Date.dt.year.eq(year2)]
-    if month2 != 'All':
-        filtered2 = filtered2[filtered2.Date.dt.month.eq(month2)]
-    period2_text, period2_key, panel2_heading = period_info(year2, month2)
+    d1, d2, d3 = st.columns(3)
+    groups2 = d1.multiselect('Group (Parties)', groups.index.tolist(), default=[], placeholder='All groups', key='detail_groups')
+    years2 = d2.multiselect('Year', years, default=[], placeholder='All years', key='detail_years')
+    months2 = d3.multiselect('Month', list(range(1, 13)), default=[], format_func=lambda m: calendar.month_name[m], placeholder='All months', key='detail_months')
+    active_groups2 = groups2 if groups2 else groups.index.tolist()
+    filtered2 = filter_fact(fact, years=years2, months=months2)
+    period2_text, period2_key, panel2_heading = period_info(years2, months2)
     monthly = summary(filtered2, groups)
-    full_detail = detail(all_rows.loc[selected])
-    month_detail = detail(monthly.loc[selected])
-    report = report_image(selected, period2_text, full_detail, month_detail, panel2_heading)
-    # Match the full width of the Group, Year and Month filter row.
+    selected_label = (
+        active_groups2[0] if len(active_groups2) == 1
+        else ('All Groups' if not groups2 else format_selection(active_groups2, 'All Groups', max_show=2))
+    )
+    full_detail = detail(all_rows.loc[active_groups2].sum())
+    month_detail = detail(monthly.loc[active_groups2].sum())
+    report = report_image(selected_label, period2_text, full_detail, month_detail, panel2_heading)
     st.image(report, use_container_width=True)
     a, b, c = st.columns(3)
-    a.download_button('Download party image (PNG)', report, report_filename(selected, period2_key), 'image/png', key='party_png', use_container_width=True)
+    a.download_button('Download party image (PNG)', report, report_filename(selected_label, period2_key), 'image/png', key='party_png', use_container_width=True)
     archive = BytesIO()
     with ZipFile(archive, 'w', ZIP_DEFLATED) as z:
-        for group in groups.index:
-            z.writestr(report_filename(group, period2_key), report_image(group, period2_text, detail(all_rows.loc[group]), detail(monthly.loc[group]), panel2_heading))
-    b.download_button('Download all party images (ZIP)', archive.getvalue(), f'Party_Reports_{period2_key}.zip', 'application/zip', key='all_png', use_container_width=True)
-    c.download_button('Download all parties (Excel)', all_party_excel(groups, period2_text, all_rows, monthly, panel2_heading), f'All_Parties_Summary_2_{period2_key}.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', key='all_excel', use_container_width=True)
+        for grp in active_groups2:
+            z.writestr(report_filename(grp, period2_key), report_image(grp, period2_text, detail(all_rows.loc[grp]), detail(monthly.loc[grp]), panel2_heading))
+    b.download_button('Download selected party images (ZIP)', archive.getvalue(), f'Party_Reports_{period2_key}.zip', 'application/zip', key='all_png', use_container_width=True)
+    c.download_button('Download selected parties (Excel)', all_party_excel(active_groups2, period2_text, all_rows, monthly, panel2_heading), f'Parties_Summary_2_{period2_key}.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', key='all_excel', use_container_width=True)
 
 with t_month:
     mw_c1, mw_c2, mw_c3 = st.columns(3)
-    month_wise_year = mw_c1.selectbox('Year', ['All'] + years, key='month_wise_year')
-    month_wise_group = mw_c2.selectbox('Group', ['All'] + groups.index.tolist(), key='month_wise_group')
-    cust_scope = fact if month_wise_group == 'All' else fact[fact['Group'].eq(month_wise_group)]
+    month_wise_years = mw_c1.multiselect('Year', years, default=[], placeholder='All years', key='month_wise_years')
+    month_wise_groups = mw_c2.multiselect('Group (Parties)', groups.index.tolist(), default=[], placeholder='All groups', key='month_wise_groups')
+    cust_scope = fact if not month_wise_groups else fact[fact['Group'].isin(month_wise_groups)]
     mw_customers = sorted(cust_scope['Customer Name'].dropna().astype(str).unique().tolist())
-    month_wise_customer = mw_c3.selectbox('Customer', ['All'] + mw_customers, key=f'month_wise_customer_{month_wise_group}')
-    month_wise_df = month_wise_summary(fact, month_wise_year, month_wise_group, month_wise_customer)
+    month_wise_customers = mw_c3.multiselect('Customer', mw_customers, default=[], placeholder='All customers', key='month_wise_customers')
+    month_wise_df = month_wise_summary(fact, month_wise_years, month_wise_groups, month_wise_customers)
     mw_caption = ' · '.join([
-        'All years' if month_wise_year == 'All' else f'Year: {month_wise_year}',
-        'All groups' if month_wise_group == 'All' else f'Group: {month_wise_group}',
-        'All customers' if month_wise_customer == 'All' else f'Customer: {month_wise_customer}',
+        format_selection(sorted(month_wise_years), 'All years'),
+        format_selection(month_wise_groups, 'All groups', max_show=2),
+        format_selection(month_wise_customers, 'All customers', max_show=2),
     ])
     st.caption(mw_caption)
     st.markdown(render_month_wise_html(month_wise_df), unsafe_allow_html=True)
@@ -508,7 +518,7 @@ with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
         ws = writer.sheets[name]; book = writer.book
         ws.freeze_panes(1, 1); ws.set_column(0, 0, 38); ws.set_column(1, len(df.columns), 19, book.add_format({'num_format': '#,##0.00'}))
         if name in ['Summary 2', 'Month wise']:
-            heading = selected if name == 'Summary 2' else f'{selected} | {panel2_heading} — {period2_text}'
+            heading = selected_label if name == 'Summary 2' else f'{selected_label} | {panel2_heading} — {period2_text}'
             ws.merge_range(0, 0, 0, 3, heading, book.add_format({'bold': True, 'align': 'center', 'bg_color': NAVY if name == 'Summary 2' else GREEN, 'font_color': '#FFFFFF'}))
             ws.freeze_panes(2, 1)
             for j, c in enumerate(['Description'] + list(df.columns)):
@@ -525,7 +535,6 @@ with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
                         ws.write_number(i, j, float(v), cellfmt)
                     else:
                         ws.write_blank(i, j, None, cellfmt)
-            # Remove stale cells from the initial dataframe write in the spacer row.
             for j in range(4):
                 ws.write_blank(6, j, None, book.add_format())
         else:
@@ -579,9 +588,15 @@ else:
                 fact, groups, d, r, w, upload.getvalue(), upload.name, include_audit,
                 {
                     'tab': selected_tabs[0],
-                    'sy': str(year1), 'sm': str(month1),
-                    'dg': str(selected), 'dy': str(year2), 'dm': str(month2),
-                    'my': str(month_wise_year), 'mg': str(month_wise_group), 'mc': str(month_wise_customer),
+                    'sy': [str(y) for y in years1],
+                    'sm': [str(m) for m in months1],
+                    'sg': [str(g) for g in groups1],
+                    'dg': [str(g) for g in groups2],
+                    'dy': [str(y) for y in years2],
+                    'dm': [str(m) for m in months2],
+                    'my': [str(y) for y in month_wise_years],
+                    'mg': [str(g) for g in month_wise_groups],
+                    'mc': [str(c) for c in month_wise_customers],
                     'drill': st.session_state.get('summary_drilldown_group'),
                 },
                 tuple(selected_tabs),
@@ -589,20 +604,20 @@ else:
         st.download_button('Download Interactive HTML', html_report, 'Warehouse_Report.html',
                            'text/html', key='standalone_html', use_container_width=True)
         @st.cache_data(show_spinner=False, ttl=3600)
-        def cached_static(summary_df, period_label, all_rows, monthly, period_text, html_report, include_audit, panel_heading):
-            details = [(g, detail(all_rows.loc[g]), detail(monthly.loc[g])) for g in all_rows.index]
+        def cached_static(summary_df, period_label, all_rows, monthly, active_groups, period_text, html_report, include_audit, panel_heading):
+            details = [(g, detail(all_rows.loc[g]), detail(monthly.loc[g])) for g in active_groups]
             return build_static_html(summary_df, period_label, details, period_text, html_report, include_audit, panel_heading)
-        static_report = cached_static(summary1, period_label, all_rows, monthly, period2_text, html_report, include_audit, panel2_heading)
+        static_report = cached_static(summary1, period_label, all_rows, monthly, tuple(active_groups2), period2_text, html_report, include_audit, panel2_heading)
         st.download_button('Download iPhone-Friendly HTML', static_report, 'Warehouse_Report_iPhone.html',
                            'text/html', key='static_html', use_container_width=True)
-        st.caption('iPhone HTML contains fixed Summary filters and all groups for the selected Summary 2 period; no JavaScript required.')
+        st.caption('iPhone HTML contains fixed Summary filters and selected groups for the Summary 2 period; no JavaScript required.')
         @st.cache_data(show_spinner=False, ttl=3600)
-        def cached_pdf(summary_df, period_label, all_rows, monthly, period_text, panel_heading):
-            images = [(g, report_image(g, period_text, detail(all_rows.loc[g]), detail(monthly.loc[g]), panel_heading)) for g in all_rows.index]
+        def cached_pdf(summary_df, period_label, all_rows, monthly, active_groups, period_text, panel_heading):
+            images = [(g, report_image(g, period_text, detail(all_rows.loc[g]), detail(monthly.loc[g]), panel_heading)) for g in active_groups]
             return build_pdf(summary_df, period_label, images, period_text)
-        pdf_report = cached_pdf(summary1, period_label, all_rows, monthly, period2_text, panel2_heading)
+        pdf_report = cached_pdf(summary1, period_label, all_rows, monthly, tuple(active_groups2), period2_text, panel2_heading)
         st.download_button('Download PDF Report', pdf_report, 'Warehouse_Report.pdf',
                            'application/pdf', key='pdf_report', use_container_width=True)
-        st.caption('PDF includes Summary and all parties for the selected period. No audit pages are included.')
+        st.caption('PDF includes Summary and selected parties for the chosen period. No audit pages are included.')
     except Exception as e:
         st.error(f'Unable to prepare HTML report: {e}')
