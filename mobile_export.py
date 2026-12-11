@@ -41,7 +41,6 @@ def static_table(df, index_label, detail=False):
     return '<div class="wrap">'+''.join(out)+'</tbody></table></div>'
 
 def build_static_html(summary_df, period_label, details, period, interactive_html, include_audit, panel_heading='Month-wise status'):
-    # The existing server export already contains exactly the audit selected by the user.
     match = re.search(rb'<script id="embedded" type="application/json">(.*?)</script>', interactive_html, re.S)
     if not match: raise ValueError('Missing report information')
     payload=json.loads(match.group(1))
@@ -76,7 +75,6 @@ def build_static_html(summary_df, period_label, details, period, interactive_htm
     return ''.join(sections).encode('utf-8')
 
 def build_pdf(summary_df, period_label, detail_images, period):
-    # Landscape PDF pages with the same existing Summary 2 image design.
     pages=[]
     W,H=1754,1240
     p_text = period_str(period)
