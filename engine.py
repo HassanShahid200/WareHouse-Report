@@ -5,6 +5,29 @@ from io import BytesIO
 
 METRICS=['D Pallets','D Top Frame','D Layer Pads','R Top Frame','R Pallet','R Layer_Pad','Rejected Pallet','Rejected Top Frames','Rejected Layerpads']
 
+def _to_list(val):
+    if val is None or val == 'All':
+        return []
+    if isinstance(val, (list, tuple, set)):
+        return [v for v in val if v is not None and v != 'All']
+    return [val]
+
+def filter_fact(fact, years=None, months=None, groups=None, customers=None):
+    f = fact
+    ys = [int(y) for y in _to_list(years)]
+    ms = [int(m) for m in _to_list(months)]
+    gs = [str(g) for g in _to_list(groups)]
+    cs = [str(c) for c in _to_list(customers)]
+    if ys:
+        f = f[f.Date.dt.year.isin(ys)]
+    if ms:
+        f = f[f.Date.dt.month.isin(ms)]
+    if gs:
+        f = f[f['Group'].isin(gs)]
+    if cs:
+        f = f[f['Customer Name'].isin(cs)]
+    return f
+
 def prepare(file):
     try: x=pd.ExcelFile(file,engine='calamine')
     except (ImportError, ValueError): x=pd.ExcelFile(file,engine='openpyxl')
@@ -52,8 +75,6 @@ def prepare(file):
     w=merge(w,'Customer SAP ID','Customer Code','Reecieving Date',False)
     for c,k in [('Rejected Pallet','Rejected Pallets'),('Rejected Top Frames','Rejected Top Frame'),('Rejected Layerpads','RejectedLayerpads')]: w[c]=num(w[k])
     w['Date']=w['Reecieving Date']
-    # A vendor code can cover several customer accounts. Only unique
-    # mappings provide enough information to attribute a receipt.
     vendor_customers = h.groupby('Vendor Code')['Customer Code']
     unique_vendors = vendor_customers.nunique().eq(1)
     customer_by_vendor = vendor_customers.first().loc[unique_vendors]
@@ -91,7 +112,8 @@ def summary(fact,groups,start=None,end=None):
     f=fact
     if start is not None: f=f[f.Date>=pd.Timestamp(start)]
     if end is not None: f=f[f.Date<=pd.Timestamp(end)]
-    return f.groupby('Group')[METRICS].sum().reindex(groups.index,fill_value=0)
+    idx = groups.index if hasattr(groups, 'index') else pd.Index(groups)
+    return f.groupby('Group')[METRICS].sum().reindex(idx,fill_value=0)
 
 def customer_summary(fact, group):
     columns = ['Customer Name', 'Account Type', 'Account']
@@ -101,14 +123,8 @@ def customer_summary(fact, group):
     breakdown = rows.groupby(columns, as_index=False)[metrics].sum()
     return breakdown.drop(columns='Account Type').rename(columns={'Account': 'SAP Code'})
 
-def month_wise_summary(fact, year='All', group='All', customer='All'):
-    f = fact
-    if year != 'All':
-        f = f[f.Date.dt.year.eq(int(year))]
-    if group != 'All':
-        f = f[f['Group'].eq(group)]
-    if customer != 'All':
-        f = f[f['Customer Name'].eq(customer)]
+def month_wise_summary(fact, years=None, groups=None, customers=None):
+    f = filter_fact(fact, years=years, groups=groups, customers=customers)
     cols = [
         'D Pallets', 'D Layer Pads', 'D Top Frame',
         'R Pallet', 'R Layer_Pad', 'R Top Frame',
