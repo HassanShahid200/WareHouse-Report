@@ -104,6 +104,149 @@ st.markdown("""<style>
 .mw-table tfoot td.mw-rec {background:#17365D;color:#fff;}
 .mw-table tfoot td.mw-rej {background:#C00000;color:#fff;}
 .mw-table tfoot td.mw-rejp {background:#8C1D1D;color:#fff;}
+/* Report masthead and KPI hierarchy */
+.pabc-header {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: clamp(22px, 4vw, 48px);
+  border: 1px solid #15444b;
+  border-radius: 20px;
+  color: #fff;
+  background: radial-gradient(ellipse at 100% 0%, #226e60, transparent 65%),
+              linear-gradient(115deg, #102b3b, #153f43);
+  box-shadow: 0 12px 28px #122d3b20;
+}
+.brand-left {gap: clamp(12px, 2vw, 24px); min-width: 0}
+.pabc-logo {height: clamp(50px, 7vw, 80px); width: auto; padding: 7px; background: #fff; border-radius: 12px}
+.pabc-title {font-size: clamp(24px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -.035em; color: #fff}
+.eyebrow {color: #9ce2ca; margin-bottom: 9px}
+.pabc-sub {color: #d3e7e7; font-size: clamp(12px, 1.2vw, 15px); margin-top: 9px}
+.brand-scope {color: #d3e7e7; font-size: 12px; margin: 0; padding-top: 10px; border-top: 1px solid #b1ded264}
+
+.kpi-grid {grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px}
+.kpi-card {border-radius: 16px; padding: 18px; box-shadow: 0 5px 16px #132d410c}
+.kpi-head {justify-content: flex-start; gap: 11px; margin-bottom: 13px}
+.kpi-title {margin: 0; font-size: 16px}
+.kpi-icon {display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 11px; color: var(--accent); background: #eef3f3}
+.kpi-icon svg {width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round}
+.kpi-rate {display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: #465e68; font-size: 13px; font-weight: 650}
+.kpi-rate strong {color: var(--accent); font-size: clamp(25px, 3vw, 36px); line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums}
+.kpi-bar {height: 5px; margin-top: 10px}
+.kpi-bar-fill {background: var(--accent)}
+.kpi-subs {margin: 14px 0 0}
+.kpi-sub {min-width: 0; padding: 9px 8px}
+.kpi-sub-lbl {letter-spacing: .015em; overflow-wrap: anywhere}
+.kpi-sub-val {margin: 0; font-size: clamp(15px, 1.55vw, 21px); overflow-wrap: anywhere}
+
+/* Summary cards use two equal-width tiles across the full card. */
+.kpi-summary .kpi-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 1.5vw, 22px);
+}
+.kpi-summary .kpi-subs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+}
+.kpi-summary .kpi-sub {
+  padding: 12px clamp(9px, 1vw, 15px);
+}
+.kpi-summary .kpi-sub-val {
+  font-size: clamp(18px, 1.9vw, 26px);
+  line-height: 1.15;
+}
+
+
+@media screen and (max-width: 900px) {
+  .kpi-grid {grid-template-columns: 1fr}
+}
+@media screen and (max-width: 760px) {
+  .pabc-header {gap: 15px}
+  .brand-scope {margin-left: 0}
+}
+@media print {
+  .pabc-header {background: #fff; color: #102b3b; border-color: #cbd8dd; box-shadow: none; padding: 12px}
+  .pabc-title {font-size: 25px; color: #102b3b}
+  .pabc-sub, .eyebrow, .brand-scope {color: #345460}
+  .pabc-logo {height: 48px}
+  .kpi-card {padding: 8px; box-shadow: none}
+  .kpi-rate strong {font-size: 20px}
+  .kpi-sub-val {font-size: 12px}
+  .kpi-summary .kpi-card, .kpi-summary .kpi-sub {padding: 8px}
+  .kpi-summary .kpi-subs {gap: 6px; padding-top: 8px}
+  .kpi-summary .kpi-sub-val {font-size: 13px}
+}
+
+
+/* Full-width material headings shared by every report tab. */
+.kpi-card, .kpi-summary .kpi-card {
+  padding: 0 20px 20px;
+  border-radius: 16px;
+}
+.kpi-head {
+  align-self: stretch;
+  margin: 0 -20px 20px;
+  padding: 20px;
+  min-height: 86px;
+  gap: 14px;
+  background: #f3f6f8;
+  border-bottom: 1px solid #dce4e8;
+}
+.kpi-title {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(25px, 2.2vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.kpi-icon {width: 44px; height: 44px; flex-basis: 44px; background: #fff; border: 1px solid #e2e8ed}
+.kpi-rate {font-size: 13px; margin-top: 0}
+.kpi-subs {gap: 10px}
+.kpi-sub {padding: 13px 10px; border-radius: 10px}
+.kpi-sub-lbl {font-size: 11px; line-height: 1.4; margin-bottom: 5px}
+.kpi-sub-val {font-size: clamp(18px, 1.8vw, 26px); line-height: 1.15}
+.kpi-detail .kpi-subs {margin-top: 0}
+@media screen and (max-width: 760px) {
+  .kpi-card, .kpi-summary .kpi-card {padding: 0 16px 16px}
+  .kpi-head {margin: 0 -16px 16px; padding: 18px 16px; min-height: 78px}
+  .kpi-title {font-size: 28px}
+}
+@media screen and (max-width: 380px) {
+  .kpi-detail .kpi-subs {grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .kpi-detail .kpi-sub:last-child {grid-column: 1 / -1}
+}
+@media print {
+  .kpi-card, .kpi-summary .kpi-card {padding: 0 8px 8px}
+  .kpi-head {margin: 0 -8px 10px; padding: 10px 8px; min-height: 54px; gap: 8px}
+  .kpi-title {font-size: 20px}
+  .kpi-icon {width: 30px; height: 30px; flex-basis: 30px}
+  .kpi-sub-val {font-size: 13px}
+}
+
+
+/* Center each material name across the complete card header. */
+.kpi-head {position: relative; justify-content: center}
+.kpi-title {flex: 0 1 100%; text-align: center; padding-inline: 48px}
+.kpi-icon {position: absolute; left: 16px; top: 50%; transform: translateY(-50%)}
+@media screen and (max-width: 760px) {
+  .kpi-icon {left: 12px; width: 34px; height: 34px; flex-basis: 34px}
+  .kpi-title {padding-inline: 36px; font-size: clamp(23px, 6vw, 28px)}
+}
+@media print {
+  .kpi-icon {left: 8px}
+  .kpi-title {padding-inline: 32px}
+}
+
+
+.brand-meta {color:#d3e7e7}
+@media print {.brand-meta {color:#345460}}
+
 </style>""", unsafe_allow_html=True)
 
 st.markdown(
@@ -168,48 +311,38 @@ def pct_bar(n, d):
     return max(0.0, min(100.0, 100.0 * float(n) / float(d)))
 
 def kpi_cards_html(totals, mode='summary'):
-    items = [
-        ('Pallets', totals['D Pallets'], totals['R Pallet'], totals['Rejected Pallet'], '#00B050'),
-        ('Top Frame', totals['D Top Frame'], totals['R Top Frame'], totals['Rejected Top Frames'], '#17365D'),
-        ('Layer Pads', totals['D Layer Pads'], totals['R Layer_Pad'], totals['Rejected Layerpads'], '#0B4F28'),
+    materials = [
+        ('Pallets', 'D Pallets', 'R Pallet', 'Rejected Pallet', '#087457',
+         'M3 6h18v4H3zM5 10v5m7-5v5m7-5v5M3 15h18v3H3z'),
+        ('Top Frames', 'D Top Frame', 'R Top Frame', 'Rejected Top Frames', '#24538a',
+         'M3 5h18v14H3zM7 9h10v6H7z'),
+        ('Layer Pads', 'D Layer Pads', 'R Layer_Pad', 'Rejected Layerpads', '#775424',
+         'm2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5'),
     ]
+    def metric(label, value, tone):
+        return (f'<div class="kpi-sub {tone}"><dt class="kpi-sub-lbl">{label}</dt>'
+                f'<dd class="kpi-sub-val">{value}</dd></div>')
     cards = []
-    for name, d_val, r_val, rej_val, accent in items:
-        rec_p = fmt_pct(r_val, d_val)
-        rej_p = fmt_pct(rej_val, r_val)
-        fill_w = f'{pct_bar(r_val, d_val):.1f}'
-        if mode == 'summary':
-            cards.append(
-                f'<div class="kpi-card" style="--accent:{accent}">'
-                f'<div class="kpi-head"><span class="kpi-title">{name}</span><span class="kpi-badge good">Recovery {rec_p}</span></div>'
-                f'<div class="kpi-subs">'
-                f'<div class="kpi-sub del"><div class="kpi-sub-lbl">Delivered</div><div class="kpi-sub-val">{fmt_num(d_val)}</div></div>'
-                f'<div class="kpi-sub rec"><div class="kpi-sub-lbl">Received</div><div class="kpi-sub-val">{fmt_num(r_val)}</div></div>'
-                f'<div class="kpi-sub pct"><div class="kpi-sub-lbl">%age</div><div class="kpi-sub-val">{rec_p}</div></div>'
-                f'</div><div class="kpi-bar"><div class="kpi-bar-fill" style="width:{fill_w}%"></div></div></div>'
-            )
-        elif mode == 'detail':
-            cards.append(
-                f'<div class="kpi-card" style="--accent:{accent}">'
-                f'<div class="kpi-head"><span class="kpi-title">{name}</span><span class="kpi-badge warn">Rejected {rej_p}</span></div>'
-                f'<div class="kpi-subs">'
-                f'<div class="kpi-sub del"><div class="kpi-sub-lbl">Delivered</div><div class="kpi-sub-val">{fmt_num(d_val)}</div></div>'
-                f'<div class="kpi-sub rec"><div class="kpi-sub-lbl">Received</div><div class="kpi-sub-val">{fmt_num(r_val)}</div></div>'
-                f'<div class="kpi-sub rej"><div class="kpi-sub-lbl">Rejected %</div><div class="kpi-sub-val">{rej_p}</div></div>'
-                f'</div></div>'
-            )
-        else:
-            cards.append(
-                f'<div class="kpi-card" style="--accent:{accent}">'
-                f'<div class="kpi-head"><span class="kpi-title">{name}</span><span class="kpi-badge good">Recovery {rec_p}</span></div>'
-                f'<div class="kpi-subs four">'
-                f'<div class="kpi-sub del"><div class="kpi-sub-lbl">Delivered</div><div class="kpi-sub-val">{fmt_num(d_val)}</div></div>'
-                f'<div class="kpi-sub rec"><div class="kpi-sub-lbl">Received</div><div class="kpi-sub-val">{fmt_num(r_val)}</div></div>'
-                f'<div class="kpi-sub rej"><div class="kpi-sub-lbl">Rejected</div><div class="kpi-sub-val">{fmt_num(rej_val)}</div></div>'
-                f'<div class="kpi-sub rej"><div class="kpi-sub-lbl">Rejected %</div><div class="kpi-sub-val">{rej_p}</div></div>'
-                f'</div></div>'
-            )
-    return '<div class="kpi-grid">' + ''.join(cards) + '</div>'
+    for name, delivered_key, received_key, rejected_key, accent, icon in materials:
+        delivered, received, rejected = (totals[k] for k in (delivered_key, received_key, rejected_key))
+        metrics = metric('Delivered', fmt_num(delivered), 'del') + metric('Received', fmt_num(received), 'rec')
+        if mode == 'monthly':
+            metrics += metric('Rejected', fmt_num(rejected), 'rej')
+        if mode != 'summary':
+            metrics += metric('Rejected %', fmt_pct(rejected, received), 'rej')
+        rate = '' if mode == 'detail' else (
+            f'<div class="kpi-rate"><span>Recovery</span><strong>{fmt_pct(received, delivered)}</strong></div>')
+        progress = (f'<div class="kpi-bar" aria-hidden="true"><div class="kpi-bar-fill" '
+                    f'style="width:{pct_bar(received, delivered):.1f}%"></div></div>') if mode == 'summary' else ''
+        layout = ' four' if mode == 'monthly' else ''
+        cards.append(
+            f'<article class="kpi-card" style="--accent:{accent}">'
+            f'<div class="kpi-head"><span class="kpi-icon"><svg viewBox="0 0 24 24" '
+            f'aria-hidden="true" focusable="false"><path d="{icon}"/></svg></span>'
+            f'<h3 class="kpi-title">{name}</h3></div>{rate}{progress}'
+            f'<dl class="kpi-subs{layout}">{metrics}</dl></article>')
+    return f'<div class="kpi-grid kpi-{mode}">' + ''.join(cards) + '</div>'
+
 
 def format_selection(items, all_label, fmt_fn=str, max_show=3):
     if not items:
